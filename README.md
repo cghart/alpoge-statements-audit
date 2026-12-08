@@ -1,18 +1,112 @@
-# Alpöge Number Theory Statements — Formal Audit & Reduction Workspace
+# `alpoge-statements-audit` — Formal Audit, Conditional Lean 4 Reductions & Study Guide for Alpöge's `statements_only.tar.gz`
 
-Baseline repository for auditing, red-teaming, and proving conditional reductions among the 41 Lean 4 statement files from `statements_only.tar.gz` (Levent Alpöge, Dec 7, 2026).
+Independent formal verification audit, conditional Lean 4 reduction library (**1,654 kernel-verified constants** across **33 Lean modules**), mathematical study guide, and empirical falsification suite for the **41 Lean 4 number-theory statement files** (`7,424` lines, `1,121` definitions/structures) released by Levent Alpöge on December 7, 2026 (`alpo.ge/statements_only.tar.gz`).
 
-## Repository Layout
+> [!IMPORTANT]
+> **Epistemic Scope — What This Repository Proves (and Does Not Prove)**
+> - **The 41 conjectures themselves remain open (`sorry`) in [`StatementsOnly/`](StatementsOnly/).** Every file in `StatementsOnly/` is preserved byte-for-byte identical to `statements_only.tar.gz` (enforced via [`SHA256SUMS.txt`](SHA256SUMS.txt)) and ends with `theorem statement : Statement := sorry`.
+> - **All 33 new Lean modules in [`Audit/`](Audit/), [`Reductions/`](Reductions/), and [`Research/`](Research/) contain ZERO `sorry`s, ZERO custom `axiom`s, and ZERO `native_decide` calls.** Conditional reductions take upstream statements strictly as explicit theorem hypotheses (e.g. `theorem dedekind_of_artin (h : ArtinHolomorphy.Statement) : DedekindConjecture.Statement`). A compile-time Lean 4 metaprogram ([`Audit/VerifyAxioms.lean`](Audit/VerifyAxioms.lean)) inspects the kernel environment and fails `lake build` if any declaration in `Audit/`, `Reductions/`, or `Research/` depends on anything outside `{propext, Classical.choice, Quot.sound}`.
 
-- `StatementsOnly/` — The 41 original `.lean` statement files (7,424 lines, 1,121 definitions/structures, 41 `sorry`s), preserved untouched as the cryptographic baseline.
-- `SHA256SUMS.txt` — SHA-256 checksums of every file in `StatementsOnly/`. Verify immutability at any time with:
-  ```bash
-  shasum -a 256 -c SHA256SUMS.txt
-  ```
-- `Audit/` — Zero-`sorry` Lean modules importing `StatementsOnly.*` to prove non-vacuity witnesses, textbook-equivalence bridges, or edge-case counterexamples.
-- `Reductions/` — Zero-`sorry` conditional Lean reductions (`theorem X_of_Y (h : Y.Statement) : X.Statement`) verified via `#print axioms` to use at most `{propext, Classical.choice, Quot.sound}`.
+---
 
-## Hard Integrity Rules
+## Headline Results
 
-1. **Immutability of `StatementsOnly/`:** Never weaken or alter original `Statement` definitions. All new theorems belong in `Audit/` or `Reductions/`.
-2. **Kernel Honesty:** Zero `sorry`s (`sorryAx`) and zero custom `axiom` declarations in `Audit/` and `Reductions/`. Pass upstream statements strictly as explicit theorem hypotheses.
+1. **Adversarial Formal Audit — `41 / 41 FAITHFUL` ([`AUDIT_REPORT.md`](AUDIT_REPORT.md)):**
+   - All 41 files compile cleanly on **Lean `v4.36.0` / Mathlib `v4.36.0`** (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`).
+   - Every one of the **1,121 definitions and structures** was audited line-by-line across 6 domain shards ([`Audit/ReportShardA.md`](Audit/ReportShardA.md)–[`Audit/ReportShardE.md`](Audit/ReportShardE.md)) for vacuity traps (`ℕ` truncating division/subtraction, `Set.ncard = 0` on infinite sets, `Real.sInf` empty/unbounded defaults, `Scheme.{0}` universe restrictions) and known counterexamples (Klüners' Malle counterexample, Weil-pairing cyclotomic determinant obstructions when $p \mid \operatorname{disc}(F)$, trivial zeros of $\zeta_F(s)$ at $s \le 0$).
+   - Backed by **118 zero-`sorry` Lean audit theorems** (`Audit/ShardA.lean`–`Audit/ShardE.lean`) proving non-vacuity witnesses and textbook-equivalence bridges (including `erh_implies_riemannHypothesis` bridging `ExtendedRiemannHypothesis.lean` directly to Mathlib's official `RiemannHypothesis`).
+
+2. **Conditional Lean 4 Reductions — 7 Full Cross-File Eliminations & 91+ Sub-Reductions ([`DEPENDENCY_DAG.md`](DEPENDENCY_DAG.md)):**
+   - **7 complete `Upstream.Statement → Downstream.Statement` proofs in [`Reductions/`](Reductions/):**
+     1. `ArtinHolomorphy.Statement ⟹ DedekindConjecture.Statement` ([`Reductions/Analytic/ArtinToDedekind.lean`](Reductions/Analytic/ArtinToDedekind.lean) — full `dedekindZeta` ramified/unramified Euler product, Frobenius/inertia coset determinants, Maschke decomposition, and both `Quotient` and `Compositum`)
+     2. `EffectiveSubspace.Statement ⟹ FueterPolyaExplicit.Statement` ([`Reductions/Diophantine/SubspaceToFueterPolya.lean`](Reductions/Diophantine/SubspaceToFueterPolya.lean) — Zagier/Friedman rational injection $(x,y) \mapsto x^n + 3y^n$ on $\mathbb{Q}^2$ for odd $n \ge (2^x)^{[6]}(421)$)
+     3. `AbcInequalityRelative.Statement ⟹ AbcInequalityFields.Statement` ([`Reductions/Curves/Abc.lean`](Reductions/Curves/Abc.lean))
+     4. `SzpiroConjectureSharp.Statement ⟹ SzpiroConjecture.Statement` ([`Reductions/Curves/Szpiro.lean`](Reductions/Curves/Szpiro.lean))
+     5. `EffectiveMordell.Statement ⟹ MordellPlaneCurves.Statement` ([`Reductions/Curves/Mordell.lean`](Reductions/Curves/Mordell.lean))
+     6. `UniformMordellCountSharp.Statement ⟹ UniformMordellCount.Statement` ([`Reductions/Curves/Mordell.lean`](Reductions/Curves/Mordell.lean))
+     7. `EffectiveFaltingsCosets.Statement ⟹ EffectiveFaltings.Statement` ([`Reductions/HigherDim/Faltings.lean`](Reductions/HigherDim/Faltings.lean))
+   - **Major cross-file arithmetic-geometry reductions & unconditional discharges:**
+     - `ERH + ArtinHolomorphy ⟹` GRH for all Artin $L$-functions ([`Reductions/Analytic/ERHCorollaries.lean`](Reductions/Analytic/ERHCorollaries.lean))
+     - `AbcInequalityFields.Statement ⟹ SzpiroConjectureSharp.OverField` matching the exact constant $7\cdot 2^{2^{(d+3)!^{160}(36m+42)^2}}+72$ ([`Reductions/Curves/AbcToSzpiro.lean`](Reductions/Curves/AbcToSzpiro.lean))
+     - `PolynomialValues.Statement ⟹` full 1923 Fueter–Pólya Conjecture (`PairingUnique` & `NotOntoNat`) ([`Reductions/Diophantine/FueterPolya.lean`](Reductions/Diophantine/FueterPolya.lean))
+     - `BombieriLangHeights` / `BombieriLangHypersurface ⟹ BombieriLang` & `HyperbolicFinite`, plus an **unconditional** proof of `SizedDataExist` ([`Reductions/HigherDim/BombieriLangGeneral.lean`](Reductions/HigherDim/BombieriLangGeneral.lean))
+     - Habegger–Pila / Daw–Ren `OptFinite ⟹ AtypFinite` reduction for Zilber–Pink ([`Reductions/HigherDim/ZilberPink.lean`](Reductions/HigherDim/ZilberPink.lean))
+     - Formal obstruction proofs explaining why certain classical pairs (`EffectiveRidout ⊬ EffectiveRoth`, `LargeImageAbove ⊬ SerreUniformityRatAbove`) are *not* direct formal implications due to tighter downstream constants.
+
+3. **Mathematical Study Guide & Forensic Blueprint ([`STUDY_GUIDE.md`](STUDY_GUIDE.md)):**
+   - Translates all **41 Lean statements** into clean mathematical notation (stripping slicer-retained constant bloat such as `kappa1`..`kappa41`).
+   - Reconstructs the **7 underlying proof engines** exposed by intermediate definitions (`Arithmetic.MilnorWood` Laurent-series discs & tautological $\psi$-heights on $\overline{\mathcal{M}}_{g,n}$ unifying *abc* at $(g=0,n=4)$ with Mordell; `Arithmetic.Parshin` metric-free $L^{2/m}$ BMY; divisorial-valuation general type & `Partrec` Brody hyperbolicity; `LogCotangent` coset bounds; intrinsic Néron/Faltings heights; `LieLattice` pure/mixed Shimura varieties; and the `jump` $\to$ Ackermann recursion law $\operatorname{jump}^{[j]}(\mathtt{vojtaConst})(b) \le \operatorname{ack}(12+j, b+5)$).
+
+4. **Phase 2 Primary-Source Forensics, Rung-0 Bridges & Empirical Falsification Gates ([`Research/`](Research/)):**
+   - Cross-examines `lsernau/grh-lean` ([`Research/GRH_STEPANOV_MECHANISM.md`](Research/GRH_STEPANOV_MECHANISM.md)) and Scholze/Aoki/Chojecki's 2026 *Gestalten* / absolute-shtuka papers ([`Research/ABSOLUTE_SHTUKA_SYNTHESIS.md`](Research/ABSOLUTE_SHTUKA_SYNTHESIS.md)) against the genus-0 `MilnorWood` gap ([`Research/RUNG0_MILNOR_WOOD_GAP.md`](Research/RUNG0_MILNOR_WOOD_GAP.md)).
+   - Proves in Lean ([`Research/Rung0AbcSkeleton.lean`](Research/Rung0AbcSkeleton.lean), [`Research/StageBBridges.lean`](Research/StageBBridges.lean)):
+     - `Der(ℤ, M) = 0` (`int_derivation_eq_zero`) and formal vacuity of `IsDisc`/`IsMarkedDisc` at genus $g = 0$;
+     - Number-field `TwistedStepanovCertificate` / `PerPrimeTwistedStepanov ⟹ TextbookAbcOverQ` & `AbcInequalityRationals.Statement` (enforcing the Scholze–Stix single-global-$G \in E^\times$ criterion via field norms and the product formula);
+     - `DirichletLZerosOnLine` (matching `lsernau/grh-lean`) $\implies$ `DirichletGRH ⟹ ERHFor F` for any number field whose Dedekind zeta factors into Dirichlet $L$-functions.
+   - Establishes the uniform genus-0 pluriform height deficit bound $\delta^*(m) \le \frac{\log c}{m} + \frac{1}{2}\log(32\pi m)$ while empirically falsifying naive $E = \mathbb{Q}$ surrogates and documenting the `grh-lean` non-abelian $S_3$ census and Siegel diagonal-index experiments ([`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md)).
+
+---
+
+## Quickstart & Reproducing Verification
+
+### Prerequisites
+- [`elan`](https://github.com/leanprover/elan) (automatically selects `leanprover/lean4:v4.36.0` from [`lean-toolchain`](lean-toolchain))
+- Python 3.10+ (with `numpy`, `sympy`, `mpmath` for the [`Research/`](Research/) falsification scripts)
+
+### 1. Verify Cryptographic Immutability of `StatementsOnly/`
+```bash
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+### 2. Fetch Mathlib Cache & Run Full Lean 4 Build + Kernel Axiom Audit
+```bash
+lake exe cache get
+lake build
+lake env lean Audit/VerifyAxioms.lean
+```
+`Audit/VerifyAxioms.lean` verifies all **1,654 constants** across all **33 modules** in `Audit/`, `Reductions/`, and `Research/`, failing the build if any constant uses `sorryAx`, `Lean.ofReduceBool` (`native_decide`), or any custom axiom outside `{propext, Classical.choice, Quot.sound}`.
+
+### 3. Run the Python Falsification & Numerical Gate Suite
+```bash
+python3 Research/falsify_harness.py
+python3 Research/gate_b1_abc.py
+python3 Research/gate_b2_s3_erh.py
+python3 Research/gate_b3_roth.py
+```
+
+---
+
+## Open Contribution Targets (How to Advance This)
+
+Pull requests are welcome! Every PR is automatically gated by `SHA256SUMS.txt`, `lake build`, and `Audit/VerifyAxioms.lean` (no `sorry`s or custom axioms in `Audit/`, `Reductions/`, or `Research/`). High-leverage next steps include:
+
+1. **Discharge Quadratic & Cyclotomic Prime-Splitting Laws in Lean ([`Research/StageBBridges.lean`](Research/StageBBridges.lean)):**
+   Prove `dirichletFactorization_of_eulerFactors`'s per-prime Euler-factor hypothesis for quadratic fields $\mathbb{Q}(\sqrt{d})$ (via Kronecker symbols & `Ideal` splitting) and cyclotomic fields $\mathbb{Q}(\zeta_n)$, making `ERH(ℚ(√d))` and `ERH(ℚ(ζ_n))` follow unconditionally from `DirichletGRH` (`lsernau/grh-lean`).
+2. **Complete `AbcInequalityRationals.Statement ⟹ SzpiroConjecture.OverRationals` ([`Reductions/Curves/`](Reductions/Curves/)):**
+   Formalize non-emptiness of Tate's algorithm (`(oggValues (W.baseChange ℚ_[p])).Nonempty`) over $\mathbb{Q}_2, \mathbb{Q}_3, \mathbb{Q}_p$ so `sInf (oggValues E)` is fully bridged over $\mathbb{Q}$ alongside our completed number-field proof in `AbcToSzpiro.lean`.
+3. **Complete Full `ZilberPinkHeights.Statement ⟹ ZilberPinkConjecture.Statement` ([`Reductions/HigherDim/ZilberPink.lean`](Reductions/HigherDim/ZilberPink.lean)):**
+   Formalize the Baily–Borel `PureShimura.WellDefined` bridge to upgrade our verified `OptFinite ⟹ AtypFinite` theorem into an 8th full cross-file `Statement ⟹ Statement` reduction.
+4. **Formalize $\mathbb{P}^1_{\mathbb{Q}}$ as an Étale-Modeled `SmoothCurve` ([`Research/Rung0AbcSkeleton.lean`](Research/Rung0AbcSkeleton.lean)):**
+   Turn the pen-and-paper `SharpMordellConjecture.LineHeightWith 3 1 ⟺ LogAbcOverQ` dictionary into a zero-`sorry` Lean reduction `SharpMordellConjecture.Statement ⟹ RationalAbc`.
+5. **Number-Field `TwistedStepanovCertificate` Candidates ($E \ne \mathbb{Q}$, [`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md) §9.1):**
+   Construct and test genuine $E \ne \mathbb{Q}$ witnesses $G(\lambda) \in E^\times$ (e.g., Gram determinants of `HasUnitMass`-normalized sections of $\omega(\log\Delta)^{\otimes m}$ or Tate-curve theta values on $E_\lambda$) against `falsify_harness.py` and `TwistedStepanovCertificate`.
+
+---
+
+## Repository Map
+
+| Path | Contents |
+| :--- | :--- |
+| [`StatementsOnly/`](StatementsOnly/) | The 41 unmodified Lean 4 statement files from `alpo.ge/statements_only.tar.gz` + [`SHA256SUMS.txt`](SHA256SUMS.txt). |
+| [`AUDIT_REPORT.md`](AUDIT_REPORT.md) & [`Audit/`](Audit/) | Executive 41-file faithfulness matrix, 6 domain shard reports, 118 zero-`sorry` Lean audit theorems, and [`Audit/VerifyAxioms.lean`](Audit/VerifyAxioms.lean). |
+| [`DEPENDENCY_DAG.md`](DEPENDENCY_DAG.md) & [`Reductions/`](Reductions/) | Implication DAGs and 20 Lean 4 modules proving 7 full `Statement ⟹ Statement` reductions, 91+ sub-reductions, and formal constant-obstruction theorems. |
+| [`STUDY_GUIDE.md`](STUDY_GUIDE.md) | Complete mathematical translation of all 41 statements and forensic dissection of the 7 leaked proof engines. |
+| [`Research/`](Research/) | Phase 2 primary-source dissections (`grh-lean` & Scholze/Chojecki absolute shtukas), `Rung0AbcSkeleton.lean`, `StageBBridges.lean`, Python/SymPy falsification gates, and [`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md). |
+| [`docs/methodology/`](docs/methodology/) | Reproducible multi-model verification & falsification briefs (`Gemini 4 Neon`, `Claude Opus 5.5`, `GPT-6.2 Astra`). |
+
+---
+
+## Attribution & License
+
+- **Upstream Statement Files ([`StatementsOnly/`](StatementsOnly/)):** Authored by Levent Alpöge (and anonymous collaborator), released publicly on December 7, 2026 at `http://alpo.ge/statements_only.tar.gz`, and included verbatim solely for formal verification and interoperability.
+- **Original Contributions (`Audit/`, `Reductions/`, `Research/`, documentation, and CI):** Released under the [MIT License](LICENSE).

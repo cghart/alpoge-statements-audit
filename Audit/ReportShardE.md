@@ -10,13 +10,13 @@
 
 | File | `def` | `abbrev` | `structure` | **Total (`def`+`abbrev`+`struct`)** | `instance` | `theorem` | Overall Verdict |
 |---|---:|---:|---:|---:|---:|---:|---|
-| [TorsionConjecture.lean](file:///home/user/.gemini/antigravity-cli/worktrees/570e7d8b-8668-4cea-b8e5-28708798e3c8/swarm-audit-e-90003158/StatementsOnly/TorsionConjecture.lean) | 8 | 5 | 1 | **14** | 0 | 1 | **FAITHFUL / SOUND** |
-| [HeightConjecture.lean](file:///home/user/.gemini/antigravity-cli/worktrees/570e7d8b-8668-4cea-b8e5-28708798e3c8/swarm-audit-e-90003158/StatementsOnly/HeightConjecture.lean) | 33 | 5 | 3 | **41** | 5 | 1 | **FAITHFUL / SOUND** |
-| [LangSilvermanConjecture.lean](file:///home/user/.gemini/antigravity-cli/worktrees/570e7d8b-8668-4cea-b8e5-28708798e3c8/swarm-audit-e-90003158/StatementsOnly/LangSilvermanConjecture.lean) | 42 | 5 | 4 | **51** | 5 | 1 | **FAITHFUL / SOUND** |
-| [EffectiveFaltings.lean](file:///home/user/.gemini/antigravity-cli/worktrees/570e7d8b-8668-4cea-b8e5-28708798e3c8/swarm-audit-e-90003158/StatementsOnly/EffectiveFaltings.lean) | 9 | 4 | 2 | **15** | 0 | 1 | **FAITHFUL / SOUND** |
-| [EffectiveFaltingsCosets.lean](file:///home/user/.gemini/antigravity-cli/worktrees/570e7d8b-8668-4cea-b8e5-28708798e3c8/swarm-audit-e-90003158/StatementsOnly/EffectiveFaltingsCosets.lean) | 54 | 4 | 4 | **62** | 1 | 1 | **FAITHFUL / SOUND** |
-| [ZilberPinkConjecture.lean](file:///home/user/.gemini/antigravity-cli/worktrees/570e7d8b-8668-4cea-b8e5-28708798e3c8/swarm-audit-e-90003158/StatementsOnly/ZilberPinkConjecture.lean) | 64 | 2 | 4 | **70** | 0 | 1 | **FAITHFUL / SOUND** |
-| [ZilberPinkHeights.lean](file:///home/user/.gemini/antigravity-cli/worktrees/570e7d8b-8668-4cea-b8e5-28708798e3c8/swarm-audit-e-90003158/StatementsOnly/ZilberPinkHeights.lean) | 70 | 2 | 6 | **78** | 0 | 1 | **FAITHFUL / SOUND** |
+| [TorsionConjecture.lean](../StatementsOnly/TorsionConjecture.lean) | 8 | 5 | 1 | **14** | 0 | 1 | **FAITHFUL / SOUND** |
+| [HeightConjecture.lean](../StatementsOnly/HeightConjecture.lean) | 33 | 5 | 3 | **41** | 5 | 1 | **FAITHFUL / SOUND** |
+| [LangSilvermanConjecture.lean](../StatementsOnly/LangSilvermanConjecture.lean) | 42 | 5 | 4 | **51** | 5 | 1 | **FAITHFUL / SOUND** |
+| [EffectiveFaltings.lean](../StatementsOnly/EffectiveFaltings.lean) | 9 | 4 | 2 | **15** | 0 | 1 | **FAITHFUL / SOUND** |
+| [EffectiveFaltingsCosets.lean](../StatementsOnly/EffectiveFaltingsCosets.lean) | 54 | 4 | 4 | **62** | 1 | 1 | **FAITHFUL / SOUND** |
+| [ZilberPinkConjecture.lean](../StatementsOnly/ZilberPinkConjecture.lean) | 64 | 2 | 4 | **70** | 0 | 1 | **FAITHFUL / SOUND** |
+| [ZilberPinkHeights.lean](../StatementsOnly/ZilberPinkHeights.lean) | 70 | 2 | 6 | **78** | 0 | 1 | **FAITHFUL / SOUND** |
 | **Shard E Total** | **280** | **27** | **24** | **331** | **11** | **7** | **ALL 7 FAITHFUL / SOUND** |
 
 ### Key Adversarial Findings & Subtleties Verified

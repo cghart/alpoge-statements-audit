@@ -637,7 +637,7 @@ def report_arithmetic(primes, coeff):
     report_euler(primes)
 
 
-SOURCE = Path("/home/user/alpoge-statements/Research/sources/grh-lean")
+SOURCE = Path(__file__).resolve().parent / "sources" / "grh-lean"
 KINDS = ("A", "B-direct", "B-trans")
 
 

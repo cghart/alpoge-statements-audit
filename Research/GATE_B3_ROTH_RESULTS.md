@@ -6,7 +6,7 @@
 | K2b · H1 with the stated Roth precision | **KILL** | The linear term has slope 12. The excess is exactly `5 log₂(2n+4+⌊log₂ d⌋)−14` bits at the top of the tower. It is already positive at `n=1` for every `d≥2`, and grows without bound for fixed degree. |
 | G3 | **KILL** | Retire the unrestricted diagonal selection rule and H1 as a derivation of the rational abc constant. Neither gate supplies a surviving effective implication. |
 
-Run `python3 Research/gate_b3_roth.py` from the repository root. The program prints all tables. Add `--vectors` to see each coefficient row, its height and its five measurements. Monomial exponents are in lexicographic order with the last exponent varying fastest. The gate criteria come from [Stage A, Candidate 2](STAGE_A_SYNTHESIS.md), the [Stage B brief](STAGE_B_BRIEF.md) and the [Rung 0 composition hypothesis](RUNG0_MILNOR_WOOD_GAP.md).
+Run `python3 Research/gate_b3_roth.py` from the repository root. The program prints all tables. Add `--vectors` to see each coefficient row, its height and its five measurements. Monomial exponents are in lexicographic order with the last exponent varying fastest. The gate criteria come from [Stage A, Candidate 2](STAGE_A_SYNTHESIS.md), the [Stage B brief](../docs/methodology/PHASE2_STAGE_B_BRIEF.md) and the [Rung 0 composition hypothesis](RUNG0_MILNOR_WOOD_GAP.md).
 
 ## K2a · What forces a high rational-point index?
 

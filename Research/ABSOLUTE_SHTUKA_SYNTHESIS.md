@@ -1,14 +1,14 @@
 # Absolute Shtukas, Gestalten, and `Arithmetic.MilnorWood`: Primary-Source Synthesis
 
 **Workstream 2 Deliverable (`shtuka-recon`) — Stage A, Phase 2 Research**  
-**Scope:** Primary-source extraction of Peter Scholze's *Gestalten* & *Berkovich Motives*, Ko Aoki's *Berkovich 2-Motives and Normed Ring Stacks*, and Przemysław Chojecki's *Arithmetic Shtukas with Moving Legs and Arithmetic Descent*, compared line-by-line against `Arithmetic.MilnorWood` in [SharpMordellConjecture.lean](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean).
+**Scope:** Primary-source extraction of Peter Scholze's *Gestalten* & *Berkovich Motives*, Ko Aoki's *Berkovich 2-Motives and Normed Ring Stacks*, and Przemysław Chojecki's *Arithmetic Shtukas with Moving Legs and Arithmetic Descent*, compared line-by-line against `Arithmetic.MilnorWood` in [SharpMordellConjecture.lean](../StatementsOnly/SharpMordellConjecture.lean).
 
 ---
 
 ## 0. Executive Summary & Epistemic Hygiene
 
 > **Strict Separation of Verified Facts vs. Conjectural Mappings:**
-> - **Verified Primary-Source Facts:** Every theorem, definition, obstruction, and page citation in Sections 1–3 is extracted directly from downloaded primary PDFs archived in `Research/sources/shtukas/`, and every Lean signature and algebraic identity in Section 4 is verified directly against [SharpMordellConjecture.lean](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean).
+> - **Verified Primary-Source Facts:** Every theorem, definition, obstruction, and page citation in Sections 1–3 is extracted directly from downloaded primary PDFs archived in `Research/sources/shtukas/`, and every Lean signature and algebraic identity in Section 4 is verified directly against [SharpMordellConjecture.lean](../StatementsOnly/SharpMordellConjecture.lean).
 > - **Verified Negative Fact on the 41-File Archive:** Levent Alpöge's December 7, 2026 announcement listed *"a plausible candidate notion of absolute shtuki"* (Item 6, noting *"I am certain Scholze and collaborators were there first"*), but **Item 6 has no Lean file in `StatementsOnly/`** (confirmed both by direct grep of all 41 files and by Michael Rubinstein's independent inventory). None of the 41 files mentions shtukas, Gestalten, Frobenius flows, or moving legs.
 > - **Verified Mathematical Decoding of `Arithmetic.MilnorWood`:** The Lean machine in `SharpMordellConjecture.lean` is a **self-contained, characteristic-$0$ Berkovich/complex-analytic adelic disc capacity machine** paired against **logarithmic $m$-pluricanonical forms** (`HasUnitMass` at $v \mid \infty$, `IsIntegralForm`/`IsLogarithmic` at $v \nmid \infty$). Crucially:
 >   1. `IsDisc` (L47–50) does **not** merely rescale $X \mapsto \mu_v X$; it permits arbitrary nonlinear formal/analytic disc uniformizations $X = \mu_v z + c_2 z^2 + \dots$ of conformal/$v$-adic radius $|\mu_v|_v$ around the puncture $x$.
@@ -109,7 +109,7 @@ From **[Sch26-Gest]**, **[Sch26-BM]**, **[Aok26]**, and **[Cho26]**, we extract 
 
 ## 3. Line-by-Line Analysis of `Arithmetic.MilnorWood` in `SharpMordellConjecture.lean`
 
-We analyze every requested definition in [SharpMordellConjecture.lean](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean) (787 lines total) and verify the exact internal duality proofs implied by the Lean types.
+We analyze every requested definition in [SharpMordellConjecture.lean](../StatementsOnly/SharpMordellConjecture.lean) (787 lines total) and verify the exact internal duality proofs implied by the Lean types.
 
 ### 3.1. Pointed Curves and Adelic Disc Capacities
 

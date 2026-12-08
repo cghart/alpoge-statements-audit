@@ -6,12 +6,12 @@ Time-boxed (~35–40 min) empirical falsification & Lean bridge sprint executing
 1. **`StatementsOnly/` is strictly immutable:** `shasum -a 256 -c SHA256SUMS.txt` MUST pass 41/41.
 2. **Kernel honesty:** Zero `sorry`s, zero custom `axiom`s, and zero `native_decide` across all `.lean` files (`lake build` + `#print axioms` + `Audit/VerifyAxioms.lean`).
 3. **3-Lab Execution (`Codex GPT-6.2 Astra` + `Claude Opus 5.5 High` + `Gemini 4 Neon`):**
-   - `codex-cli 0.174.0` is installed at `/home/user/.npm-global/bin/codex` with `sympy`, `mpmath`, and `numpy` available in `python3`.
+   - `codex-cli 0.174.0` is installed at `codex` with `sympy`, `mpmath`, and `numpy` available in `python3`.
    - Workers assigned to use **Codex Astra 6.2** MUST delegate their core symbolic/Python implementation and mathematical analysis by invoking:
      ```bash
-     /home/user/.npm-global/bin/codex exec --trust -m gpt-6.2-astra -c model_reasoning_effort="high" -s danger-full-access -C "$PWD" -o /tmp/codex_<task>.md "<DETAILED_PROMPT>"
+     codex exec --trust -m gpt-6.2-astra -c model_reasoning_effort="high" -s danger-full-access -C "$PWD" -o /tmp/codex_<task>.md "<DETAILED_PROMPT>"
      ```
-     (Note: `/home/user/alpoge-statements/Research/sources/grh-lean` holds the Stage A `grh-lean` clone; always pass that absolute path when referencing `grh-lean` from inside a git worktree!)
+     (Note: `Research/sources/grh-lean` holds the Stage A `grh-lean` clone; always pass that absolute path when referencing `grh-lean` from inside a git worktree!)
 4. **Hard Stop Rule:** Execute Gates `B0`, `B1`, `B2`, and `B3`, cross-referee the results between `Claude Opus 5.5 (High)` and `GPT-6.2 Astra`, verify all Lean builds and Python scripts, commit `Research/STAGE_B_VERDICT.md` + all new files on `phase2-research`, and **STOP** (do NOT launch open-ended `B4` Lean grind unless a gate passes ALL of its kill criteria with an explicit closed-form surviving lemma, in which case prove only a self-contained local lemma or report the exact verified breakthrough in `STAGE_B_VERDICT.md`).
 
 ---
@@ -47,7 +47,7 @@ Invoke `codex exec` (`gpt-6.2-astra`, `model_reasoning_effort="high"`) in your w
 3. Write complete numerical tables, fitted exponents, and an explicit **PASS / KILL** verdict in `Research/GATE_B1_ABC_RESULTS.md`.
 
 ### 3. `b2-astra-erh` (`Neon Medium` + `Codex GPT-6.2 Astra`) — Gate G2: `grh-lean` Non-Abelian $S_3$ Cubic `ERH` Census & $\mathbb{Q}(\sqrt{229})$ Numerics
-Invoke `codex exec` (`gpt-6.2-astra`, `model_reasoning_effort="high"`) pointing at `/home/user/alpoge-statements/Research/sources/grh-lean` to:
+Invoke `codex exec` (`gpt-6.2-astra`, `model_reasoning_effort="high"`) pointing at `Research/sources/grh-lean` to:
 1. **Gate K3a (`grh-lean` Abelianness Dependency Census):** Inspect `grh-compact/` and `grh/src/New/` + `grh/src/Lib/` module-by-module. Classify every file by whether it transfers unchanged to a degree-2 dihedral Hecke $L$-function $L(s, \psi)$ over $\mathbb{Q}(\sqrt{229})$ (for $F = \mathbb{Q}[x]/(x^3 - 4x - 1)$, $\Delta = 229$, $\zeta_F(s) = \zeta(s)L(s, \psi)$) twisted by quadratic CM extensions $\mathbb{Q}(\sqrt{229}, \sqrt{-d})$, OR depends essentially on cyclic abelianness of $\Phi \cong (\mathbb{Z}/q_1)^\times$ (partner pairing $\tau \mapsto -p^e\tau$, Behrend set, `OddSha`, Colmez/Chowla–Selberg). Compute exact directory percentages and evaluate **`K3a`**.
 2. **Gate K3b ($\mathbb{Q}(\sqrt{229})$ Cubic Ring-Class Hecke $L$-Function Numerics):** Build and run `Research/gate_b2_s3_erh.py` (`mpmath`):
    - Construct the explicit cubic class-group character $\psi$ of $\mathbb{Q}(\sqrt{229})$ ($h = 3$, fundamental unit of norm $-1$), verify $\zeta_F(s) = \zeta(s)L(s, \psi)$ prime-by-prime across split/inert/ramified primes $p \le 500$, verify the completed functional equation $\Lambda(s, \psi) = \Lambda(1-s, \bar\psi)$ to >25 digits (`K3b`), verify low-lying zeros on $\operatorname{Re}(s) = 1/2$, and test `grh-lean`'s inert-prime Riesz sum criterion $S_d(y)$ across quadratic CM twists of $\psi$!

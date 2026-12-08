@@ -1,0 +1,41 @@
+name: Lean Kernel Audit & Falsification Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Verify SHA256SUMS, Lean Build, Axioms & Python Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutability of StatementsOnly/ (41/41 SHA-256)
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Set up Python & Run Falsification Harness
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python math dependencies & run test gates
+        run: |
+          pip install numpy sympy mpmath
+          python3 Research/falsify_harness.py
+          python3 Research/gate_b1_abc.py > /tmp/gate_b1_out.md
+          diff -u Research/GATE_B1_ABC_RESULTS.md /tmp/gate_b1_out.md
+          python3 Research/gate_b2_s3_erh.py > /dev/null
+          python3 Research/gate_b3_roth.py > /dev/null
+
+      - name: Install elan & Lean toolchain
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib precompiled cache & build all Lean libraries
+        run: |
+          lake exe cache get
+          lake build
+          lake env lean Audit/VerifyAxioms.lean

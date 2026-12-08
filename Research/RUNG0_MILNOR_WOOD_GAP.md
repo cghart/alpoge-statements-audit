@@ -1,7 +1,7 @@
 # Rung 0: Genus-0 `Arithmetic.MilnorWood` → Elementary *abc* over ℚ — Gap Report
 
 Workstream 3 (`milnor-wood-reducer`), Stage A, branch `phase2-research`.
-Lean companion: [Rung0AbcSkeleton.lean](file:///home/user/alpoge-statements/Research/Rung0AbcSkeleton.lean). It has no `sorry` and no custom `axiom`, `lake build` passes, and the `#print axioms` output is in §6.
+Lean companion: [Rung0AbcSkeleton.lean](Rung0AbcSkeleton.lean). It has no `sorry` and no custom `axiom`, `lake build` passes, and the `#print axioms` output is in §6.
 
 > [!IMPORTANT]
 > **Scope.** Everything below comes from the Lean text in `StatementsOnly/` plus classical, published mathematics (Mason–Stothers, Thue–Siegel–Roth, Dyson/Esnault–Viehweg, Buium's p-derivations). I had no access to any external "Nov 2026" proof, theta-lift code, or shtuka paper. I do not claim to know how the hidden constants were actually produced. §4 reverse-engineers them, and every hypothesis there is labelled **[H]**. The checks in §4 are numerical consistency checks, not derivations.
@@ -23,37 +23,37 @@ Lean companion: [Rung0AbcSkeleton.lean](file:///home/user/alpoge-statements/Rese
 
 ## 1. Specializing `Arithmetic.MilnorWood` to `g = 0`, `F = ℚ`, `(ℙ¹; ∞; 0, 1, λ)`
 
-All references are to [SharpMordellConjecture.lean](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean).
+All references are to [SharpMordellConjecture.lean](../StatementsOnly/SharpMordellConjecture.lean).
 
 ### 1.1 The pointed affine line inside ℚ⸨X⸩
 
-`IsPointedCurve g A` ([L44–45](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L44-L45)) requires: `A` is smooth, every `f ∈ A` has `ord f ≤ 0`, and the Weierstrass gap set has `encard = g`. At `g = 0` there are no gaps, so some `t ∈ A` has `ord t = −1`. Then `A = F[t]`, with `t = X⁻¹ + c₀ + c₁X + …`: the affine line `ℙ¹ ∖ {x}`, where `X` is a formal parameter at `x = ∞`.
+`IsPointedCurve g A` ([L44–45](../StatementsOnly/SharpMordellConjecture.lean#L44-L45)) requires: `A` is smooth, every `f ∈ A` has `ord f ≤ 0`, and the Weierstrass gap set has `encard = g`. At `g = 0` there are no gaps, so some `t ∈ A` has `ord t = −1`. Then `A = F[t]`, with `t = X⁻¹ + c₀ + c₁X + …`: the affine line `ℙ¹ ∖ {x}`, where `X` is a formal parameter at `x = ∞`.
 
 ### 1.2 The Laurent-disc machine is vacuous at `g = 0` (formal)
 
-`IsDisc g v ι μ` ([L47–50](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L47-L50)) and `IsMarkedDisc g χ v ι μ` ([L144–147](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L144-L147)) quantify over `k ∈ Set.Icc (2g) (4g)`. At `g = 0` that set is `{0}`, and the constant `1 = ι 1` witnesses the clause, with `χᵢ(1) = 1`. Hence:
+`IsDisc g v ι μ` ([L47–50](../StatementsOnly/SharpMordellConjecture.lean#L47-L50)) and `IsMarkedDisc g χ v ι μ` ([L144–147](../StatementsOnly/SharpMordellConjecture.lean#L144-L147)) quantify over `k ∈ Set.Icc (2g) (4g)`. At `g = 0` that set is `{0}`, and the constant `1 = ι 1` witnesses the clause, with `χᵢ(1) = 1`. Hence:
 
 * `isMarkedDisc_zero_iff`, `isDisc_zero_iff`: `IsMarkedDisc 0 χ v ι μ ↔ μ ≠ 0 ∧ (ι rescales X ↦ μX)`.
-* `markedHeightAt_zero`, `pointHeightAt_zero`: for every `ε ≥ −1` and `B ≥ 0`, `MarkedHeightAt 0 n r ε B` ([L160–163](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L160-L163)) and `PointHeightAt 0 r ε B` ([L62–64](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L62-L64)) hold. Witness: `E = F`, `ι = A.val`, all radii `μ_v = ν_v = 1`, so the Arakelov sum is `0 ≤ bound`.
+* `markedHeightAt_zero`, `pointHeightAt_zero`: for every `ε ≥ −1` and `B ≥ 0`, `MarkedHeightAt 0 n r ε B` ([L160–163](../StatementsOnly/SharpMordellConjecture.lean#L160-L163)) and `PointHeightAt 0 r ε B` ([L62–64](../StatementsOnly/SharpMordellConjecture.lean#L62-L64)) hold. Witness: `E = F`, `ι = A.val`, all radii `μ_v = ν_v = 1`, so the Arakelov sum is `0 ≤ bound`.
 
-So a genus-0 curve has *no* disc capacity to measure. The source is consistent with this: `PointHeightDiagonal` ([L74–75](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L74-L75)) and `PairHeightWith` ([L200–201](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L200-L201)) assume `0 < g`, and `Pair.DiscLe` ([L638–642](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L638-L642)) uses its disc conjunct only under `0 < P.C.genus`. **At `g = 0` the "ℚ⸨X⸩ disc" formulation must be replaced by root-difference heights or by pluriform pairings.**
+So a genus-0 curve has *no* disc capacity to measure. The source is consistent with this: `PointHeightDiagonal` ([L74–75](../StatementsOnly/SharpMordellConjecture.lean#L74-L75)) and `PairHeightWith` ([L200–201](../StatementsOnly/SharpMordellConjecture.lean#L200-L201)) assume `0 < g`, and `Pair.DiscLe` ([L638–642](../StatementsOnly/SharpMordellConjecture.lean#L638-L642)) uses its disc conjunct only under `0 < P.C.genus`. **At `g = 0` the "ℚ⸨X⸩ disc" formulation must be replaced by root-difference heights or by pluriform pairings.**
 
 ### 1.3 Where the genus-0 content actually is
 
 | Carrier | Lines | Genus-0 meaning |
 |---|---|---|
-| `LineHeightWith n r a b B` | [L391–393](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L391-L393) | `diffHeight α / [E:F] ≤ a·Σ_{l∈S} log Nl + b·log|d_F| + B`, where `α` = roots of the monic `f` cutting out `Δ` in a coordinate `u` with a pole at `x`. |
-| `HeightAckermannBounds` | [L667–668](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L667-L668) | asserts `LineHeightWith n s (1+1/(s+1)) (1+1/(s+1)) (ack 16 (s+5))` for all `n ≤ s`. |
-| `Pair.DiscLe`, `discHeight`, `SharpMordellDisc` | [L638–642](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L638-L642), [L727](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L727), [L731–733](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L731-L733) | At genus 0, only the first (`diffHeight`) conjunct is active. |
-| `CanonicalLe`, `IsLogarithmic`, `mass` | [L436–441](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L436-L441), [L413–414](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L413-L414), [L426–427](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L426-L427) | Pairing against pluricanonical forms with poles on `Δ`. |
-| `DivisorFormsAt 0 n` | [L582–583](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L582-L583), used at [L592–594](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L592-L594) (`nestedBound 24 s + 4s`) and [L676–678](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L676-L678) (`ack 16 (s+5) + 4s`) | genus 0, `2 ≤ n ≤ s`. |
-| `SharpMordell`, `PsiFibre`, `Pair.conductor` | [L624–626](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L624-L626), [L628](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L628), [L619–620](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L619-L620) | `(γ, n) = (0, 4)`: `P.degree = 3`, i.e. the λ-line `M̄_{0,4}`. |
+| `LineHeightWith n r a b B` | [L391–393](../StatementsOnly/SharpMordellConjecture.lean#L391-L393) | `diffHeight α / [E:F] ≤ a·Σ_{l∈S} log Nl + b·log|d_F| + B`, where `α` = roots of the monic `f` cutting out `Δ` in a coordinate `u` with a pole at `x`. |
+| `HeightAckermannBounds` | [L667–668](../StatementsOnly/SharpMordellConjecture.lean#L667-L668) | asserts `LineHeightWith n s (1+1/(s+1)) (1+1/(s+1)) (ack 16 (s+5))` for all `n ≤ s`. |
+| `Pair.DiscLe`, `discHeight`, `SharpMordellDisc` | [L638–642](../StatementsOnly/SharpMordellConjecture.lean#L638-L642), [L727](../StatementsOnly/SharpMordellConjecture.lean#L727), [L731–733](../StatementsOnly/SharpMordellConjecture.lean#L731-L733) | At genus 0, only the first (`diffHeight`) conjunct is active. |
+| `CanonicalLe`, `IsLogarithmic`, `mass` | [L436–441](../StatementsOnly/SharpMordellConjecture.lean#L436-L441), [L413–414](../StatementsOnly/SharpMordellConjecture.lean#L413-L414), [L426–427](../StatementsOnly/SharpMordellConjecture.lean#L426-L427) | Pairing against pluricanonical forms with poles on `Δ`. |
+| `DivisorFormsAt 0 n` | [L582–583](../StatementsOnly/SharpMordellConjecture.lean#L582-L583), used at [L592–594](../StatementsOnly/SharpMordellConjecture.lean#L592-L594) (`nestedBound 24 s + 4s`) and [L676–678](../StatementsOnly/SharpMordellConjecture.lean#L676-L678) (`ack 16 (s+5) + 4s`) | genus 0, `2 ≤ n ≤ s`. |
+| `SharpMordell`, `PsiFibre`, `Pair.conductor` | [L624–626](../StatementsOnly/SharpMordellConjecture.lean#L624-L626), [L628](../StatementsOnly/SharpMordellConjecture.lean#L628), [L619–620](../StatementsOnly/SharpMordellConjecture.lean#L619-L620) | `(γ, n) = (0, 4)`: `P.degree = 3`, i.e. the λ-line `M̄_{0,4}`. |
 
 **Dictionary for `a + b = c` (coprime, positive).** Take the pair `P = (ℙ¹_ℚ, x = ∞, Δ = {0, 1, λ})` with `λ = a/c`, so `1 − λ = b/c`.
 
-* `IsPolynomial u f` ([L349–350](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L349-L350)): `u = z`, `f = X(X−1)(X−λ)`, and `α = (0, 1, λ)`.
-* `diffHeight α` ([L27](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L27)) is Mathlib's **projective** height of the 9-vector `(αᵢ − αⱼ)`. It equals `h([1 : λ : 1−λ]) = h([c : a : b]) = log c`, because `gcd(a,b,c) = 1`. It is invariant under `u ↦ αu + β`.
-* `IsGoodAt` ([L344](file:///home/user/alpoge-statements/StatementsOnly/SharpMordellConjecture.lean#L344)): étale reduction of `{∞, 0, 1, λ}` at `p` holds iff the four points stay distinct mod `p`, iff `p ∤ abc`. So the minimal `S` is `{p ∣ abc}` and `Σ_{p∈S} log p = log rad(abc)`. Also `log|d_ℚ| = 0`.
+* `IsPolynomial u f` ([L349–350](../StatementsOnly/SharpMordellConjecture.lean#L349-L350)): `u = z`, `f = X(X−1)(X−λ)`, and `α = (0, 1, λ)`.
+* `diffHeight α` ([L27](../StatementsOnly/SharpMordellConjecture.lean#L27)) is Mathlib's **projective** height of the 9-vector `(αᵢ − αⱼ)`. It equals `h([1 : λ : 1−λ]) = h([c : a : b]) = log c`, because `gcd(a,b,c) = 1`. It is invariant under `u ↦ αu + β`.
+* `IsGoodAt` ([L344](../StatementsOnly/SharpMordellConjecture.lean#L344)): étale reduction of `{∞, 0, 1, λ}` at `p` holds iff the four points stay distinct mod `p`, iff `p ∤ abc`. So the minimal `S` is `{p ∣ abc}` and `Σ_{p∈S} log p = log rad(abc)`. Also `log|d_ℚ| = 0`.
 * Hence **`LineHeightWith 3 1 (1+ε) (1+ε) B` at `F = E = ℚ` is exactly `LogAbcOverQ ε B`**. This is a pen-and-paper dictionary: formalizing it would require building `ℙ¹_ℚ` as a `SmoothCurve` together with its étale models, which I did not do. What Lean does prove is `LogAbcOverQ ε B ⇔ TextbookAbcOverQ ε e^B` (`textbookAbcOverQ_iff_log`). Consequence: `HeightAckermannBounds` gives rational abc with `ε = 1/(s+1)` (`s ≥ 3`) and `K = exp(ack 16 (s+5))`. That is astronomically weaker than `tower₃(12n+90)`, so `AbcInequalityRationals` is a separate and much sharper claim.
 * `Pair.conductor` at `F = ℚ` is `log rad(abc)`. The ψ-class on `M̄_{0,4} ≅ ℙ¹` has degree 1, so `h_ψ(λ) = h(λ) + O(1)`. Therefore `SharpMordell(γ=0, n=4)` is ineffective rational abc.
 
@@ -150,11 +150,11 @@ Equivalently, in Mason's log-form terms: we need an "arithmetic Kodaira–Spence
 
 ### 4.1 EffectiveRoth: `T(d,n) = 2^{E}`, `E = 2^{64}(n+1)^6(⌊log₂(d(n+1))⌋+2)^5`
 
-[EffectiveRoth.lean L12–20](file:///home/user/alpoge-statements/StatementsOnly/EffectiveRoth.lean#L12-L20): if `log y ≥ T(d,n)·(1 + log‖f‖₁)`, then `|α − x/y| > y^{−2−1/(n+1)}`. Write `ε = 1/(n+1)` and `L = ⌊log₂(d/ε)⌋ + 2`.
+[EffectiveRoth.lean L12–20](../StatementsOnly/EffectiveRoth.lean#L12-L20): if `log y ≥ T(d,n)·(1 + log‖f‖₁)`, then `|α − x/y| > y^{−2−1/(n+1)}`. Write `ε = 1/(n+1)` and `L = ⌊log₂(d/ε)⌋ + 2`.
 
 1. **Single exponential in `poly(1/ε, log d)`.** `log₂ log(threshold)` is `E = 2^{64}ε^{−6}L^5`. Roth's original lemma has index loss `~ω^{2^{−m}}`, which gives a double exponential in `m`, i.e. `2^{2^{cε^{−2}L}}` for `log y`. That shape is **excluded**. The engine has to use a zero estimate with polynomial loss in `m` (Dyson's lemma à la Esnault–Viehweg, or Faltings' product theorem).
-2. **Contrast with Ridout.** `ridoutExplicit d t = 2^{((d+t+2)^{(2d+4)^{24(t+1)^2+2}} + 2)^{16000}}` ([EffectiveRidout.lean L44](file:///home/user/alpoge-statements/StatementsOnly/EffectiveRidout.lean#L44)) explicitly contains `(2d+4)^m` with **m = 24(t+1)² + 2 = 24ε⁻² + 2 variables**. That is the classical exponential-in-m, Roth's-lemma signature, and it confirms the variable count `m ∝ ε⁻²`. (`Reductions/Diophantine/RothRidout.lean` proves `rothExplicitThreshold ≤ ridoutExplicit`.)
-3. **Cross-file invariant.** `EffectiveSubspace.singleBound` = `2^{(16(n+R+1))^{3n+70}(d+1)^7(t+1)^6(log₂((d+1)(t+1))+1)^7}` ([EffectiveSubspace.lean L50–51](file:///home/user/alpoge-statements/StatementsOnly/EffectiveSubspace.lean#L50-L51)) has the **same** `(t+1)^6 = ε⁻⁶`. So `ε⁻⁶` is a property of the shared engine, not of dimension 2.
+2. **Contrast with Ridout.** `ridoutExplicit d t = 2^{((d+t+2)^{(2d+4)^{24(t+1)^2+2}} + 2)^{16000}}` ([EffectiveRidout.lean L44](../StatementsOnly/EffectiveRidout.lean#L44)) explicitly contains `(2d+4)^m` with **m = 24(t+1)² + 2 = 24ε⁻² + 2 variables**. That is the classical exponential-in-m, Roth's-lemma signature, and it confirms the variable count `m ∝ ε⁻²`. (`Reductions/Diophantine/RothRidout.lean` proves `rothExplicitThreshold ≤ ridoutExplicit`.)
+3. **Cross-file invariant.** `EffectiveSubspace.singleBound` = `2^{(16(n+R+1))^{3n+70}(d+1)^7(t+1)^6(log₂((d+1)(t+1))+1)^7}` ([EffectiveSubspace.lean L50–51](../StatementsOnly/EffectiveSubspace.lean#L50-L51)) has the **same** `(t+1)^6 = ε⁻⁶`. So `ε⁻⁶` is a property of the shared engine, not of dimension 2.
 4. **Canonical decomposition [H-Roth].** The classical variable count is `m ≍ ε⁻² log(d/ε)`: by Chernoff, the proportion of index-`< m(1/2 − ε)` monomials is `≤ e^{−cε²m}`, and this must beat the `d`-fold count of equations. With `m = (n+1)²L`,
 
    **E = m³·L² = (n+1)^6 L^5.**
@@ -164,12 +164,12 @@ Equivalently, in Mason's log-form terms: we need an "arithmetic Kodaira–Spence
 
 ### 4.2 AbcInequalityRationals: `K = tower₃(12n+90)`
 
-[AbcInequalityRationals.lean L28–40](file:///home/user/alpoge-statements/StatementsOnly/AbcInequalityRationals.lean#L28-L40): `c ≤ tower₃(12n+90)·rad^{1+1/(n+1)}`. Equivalently `log c ≤ (1+ε) log rad + B` with
+[AbcInequalityRationals.lean L28–40](../StatementsOnly/AbcInequalityRationals.lean#L28-L40): `c ≤ tower₃(12n+90)·rad^{1+1/(n+1)}`. Equivalently `log c ≤ (1+ε) log rad + B` with
 
 `B = ln K = ln2 · 2^{2^{12(n+1)+78}}`, so `log₂log₂(B/ln2) = 12/ε + 78`.
 
 1. **Shape.** The additive height constant is `tower₂(linear in 1/ε)`, and the slope is **12 bits per unit of 1/ε**. Each increment of `1/ε` multiplies `log₂ B` by `2^{12} = 4096`.
-2. **Same shape elsewhere.** `AbcInequalityFields.InequalityFixedDegree` ([L76–78](file:///home/user/alpoge-statements/StatementsOnly/AbcInequalityFields.lean#L76-L78)) at `F = ℚ` has additive constant `tower₂(2^{16}(t+2))`, so `log₂ log₂ B = 2^{16}(t+2)`: also linear in `1/ε`, with slope `2^{16}`. `SharpInequalityFixedDegree` at `d = 1` has additive `2^{2^{24^{160}(n+2)^2}}`, i.e. `log₂log₂ B ≈ 2^{733.6}(n+2)²`, polynomial and far weaker. **"tower₃ of something linear in 1/ε" is the canonical output shape of the abc engine**, and the rational file has the best slope (12).
+2. **Same shape elsewhere.** `AbcInequalityFields.InequalityFixedDegree` ([L76–78](../StatementsOnly/AbcInequalityFields.lean#L76-L78)) at `F = ℚ` has additive constant `tower₂(2^{16}(t+2))`, so `log₂ log₂ B = 2^{16}(t+2)`: also linear in `1/ε`, with slope `2^{16}`. `SharpInequalityFixedDegree` at `d = 1` has additive `2^{2^{24^{160}(n+2)^2}}`, i.e. `log₂log₂ B ≈ 2^{733.6}(n+2)²`, polynomial and far weaker. **"tower₃ of something linear in 1/ε" is the canonical output shape of the abc engine**, and the rational file has the best slope (12).
 3. **[H1] Roth composition reproduces slope 12 = 6·2.** Feed the EffectiveRoth exponent with `n_R + 1 = 4^{n+1}` (`ε_Roth = 4^{−1/ε}`). Then `log₂ E = 64 + 12(n+1) + 5 log₂ L_R + …`, and `y ≤ 2^{2^E} = tower₃(log₂ E)`:
 
    | n | 12n+90 | log₂E (d=2) | gap (bits) |
@@ -196,7 +196,7 @@ Equivalently, in Mason's log-form terms: we need an "arithmetic Kodaira–Spence
 
 ## 6. Lean verification record
 
-File: [Rung0AbcSkeleton.lean](file:///home/user/alpoge-statements/Research/Rung0AbcSkeleton.lean), registered in `lakefile.toml` as `[[lean_lib]] name = "Research"`, `roots = ["Research.Rung0AbcSkeleton"]`, and added to `defaultTargets`. Explicit roots are used so that the external clones in `Research/sources/` are never compiled.
+File: [Rung0AbcSkeleton.lean](Rung0AbcSkeleton.lean), registered in `lakefile.toml` as `[[lean_lib]] name = "Research"`, `roots = ["Research.Rung0AbcSkeleton"]`, and added to `defaultTargets`. Explicit roots are used so that the external clones in `Research/sources/` are never compiled.
 
 | Declaration | Content |
 |---|---|

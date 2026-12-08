@@ -3,10 +3,10 @@
 Joint synthesis: milnor-wood-reducer and coordinator. Branch phase2-research.
 
 Inputs:
-- [GRH_STEPANOV_MECHANISM.md](file:///home/user/alpoge-statements/Research/GRH_STEPANOV_MECHANISM.md) (WS1, `grh-forensics`)
-- [ABSOLUTE_SHTUKA_SYNTHESIS.md](file:///home/user/alpoge-statements/Research/ABSOLUTE_SHTUKA_SYNTHESIS.md) (WS2, `shtuka-recon`)
-- [RUNG0_MILNOR_WOOD_GAP.md](file:///home/user/alpoge-statements/Research/RUNG0_MILNOR_WOOD_GAP.md) and [Rung0AbcSkeleton.lean](file:///home/user/alpoge-statements/Research/Rung0AbcSkeleton.lean) (WS3, `milnor-wood-reducer`)
-- [falsify_harness.py](file:///home/user/alpoge-statements/Research/falsify_harness.py) and [HARNESS_BASELINE.md](file:///home/user/alpoge-statements/Research/HARNESS_BASELINE.md) (WS4, `falsification-harness`)
+- [GRH_STEPANOV_MECHANISM.md](GRH_STEPANOV_MECHANISM.md) (WS1, `grh-forensics`)
+- [ABSOLUTE_SHTUKA_SYNTHESIS.md](ABSOLUTE_SHTUKA_SYNTHESIS.md) (WS2, `shtuka-recon`)
+- [RUNG0_MILNOR_WOOD_GAP.md](RUNG0_MILNOR_WOOD_GAP.md) and [Rung0AbcSkeleton.lean](Rung0AbcSkeleton.lean) (WS3, `milnor-wood-reducer`)
+- [falsify_harness.py](falsify_harness.py) and [HARNESS_BASELINE.md](HARNESS_BASELINE.md) (WS4, `falsification-harness`)
 
 > [!IMPORTANT]
 > **Epistemic tags used throughout this document**

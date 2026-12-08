@@ -14,7 +14,7 @@ Branch `phase2-research`. Inputs: merged commits `a532124..980dfde`. The two ref
 
 ## 1. Executive verdict and hard-stop decision
 
-**STOP after B3. Do not launch B4.** No gate produced a surviving closed-form local lemma that passes all of its kill criteria. That was the only condition under which `STAGE_B_BRIEF.md` (Hard Stop Rule 4) allowed B4.
+**STOP after B3. Do not launch B4.** No gate produced a surviving closed-form local lemma that passes all of its kill criteria. That was the only condition under which `docs/methodology/PHASE2_STAGE_B_BRIEF.md` (Hard Stop Rule 4) allowed B4.
 
 1. **G0 passes [L].** `Research/StageBBridges.lean` proves two bridges with no proof holes and no custom axioms.
    - **B0.1:** the number-field per-prime twisted-Stepanov interface implies textbook abc and `AbcInequalityRationals.Statement`. Its `E = ℚ` specialization is *equivalent* to the Rung-0 interface.
@@ -235,7 +235,7 @@ Absorbing the drift would need a tuned precision schedule or a changed Roth cons
 
 ## 8. Final verification ledger
 
-All commands were run in `/home/user/alpoge-statements` at `980dfde` (board #15; read-only, clean `git status`).
+All commands were run in `.` at `980dfde` (board #15; read-only, clean `git status`).
 
 | Command | Exit | Time | Result |
 |---|---:|---:|---|
