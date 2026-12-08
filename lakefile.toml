@@ -1,0 +1,20 @@
+name = "alpoge-statements"
+version = "0.1.0"
+defaultTargets = ["StatementsOnly", "Audit", "Reductions"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "StatementsOnly"
+globs = ["StatementsOnly.+"]
+
+[[lean_lib]]
+name = "Audit"
+globs = ["Audit.+"]
+
+[[lean_lib]]
+name = "Reductions"
+globs = ["Reductions.+"]
