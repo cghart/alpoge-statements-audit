@@ -1,5 +1,6 @@
 import Reductions.HigherDim.Faltings
 import Reductions.HigherDim.ZilberPink
+import Reductions.HigherDim.ZilberPinkWellDefined
 import Reductions.HigherDim.Vojta
 import Reductions.HigherDim.BombieriLang
 import Reductions.HigherDim.BombieriLangGeneral
@@ -33,6 +34,12 @@ reductions across the 13 higher-dimensional, abelian variety, and Shimura statem
   - Formal Habegger–Pila / Daw–Ren combinatorial reduction (`WellDefined + OptFinite → AtypFinite`)
   - Cross-file `ZilberPinkHeights.Statement → (PureShimura.WellDefined) → PureShimura.ZilberPink`
   - Effective-bound to finiteness reductions for both `PureShimura` and `MixedShimura`
+- `Reductions.HigherDim.ZilberPinkWellDefined`:
+  - Unconditional frame existence on `PureShimura.hermitianDomain` and `MixedShimura.hermitianDomain`
+  - Full discharge of Conjunct 1 (`OrbitSubvariety`) and Conjunct 4 (`LeastSpecialContainer`) of `PureShimura.WellDefined` from `ZilberPinkHeights.Statement`
+  - Sharpened pure Shimura reduction (`ZilberPinkHeights.Statement` + ONLY Conjuncts 2 & 3 ⇒ `PureShimura.ZilberPink`)
+  - Unconditional discharge of Conjunct 2 (`hull (OrbitEquivalent D Γ) W = W`) of `MixedShimura.ZilberPink` and sharpened 4-conjunct reduction
+  - Cross-file `ZilberPinkHeights.Statement` bridges to `MixedShimura` (`Special` integer equations and `Optimal` finiteness/Ackermann bounds)
 - `Reductions.HigherDim.Vojta`:
   - `VojtaConjecture.Arithmetic.TowerBounds.vojtaExplicit → VojtaConjecture.Statement`
   - `VojtaExplicitWith G T → VojtaBothDegrees`
@@ -72,6 +79,19 @@ export ZilberPink (
   mixedShimura_optFinite_of_effectiveBound
   pureShimura_zilberPink_of_effectiveBound_and_wellDefined
   mixedShimura_zilberPink_of_effectiveBound_and_wellDefined
+)
+
+export ZilberPinkWellDefined (
+  exists_isFrame_of_mem_hermitianDomain
+  leastSpecial_of_zilberPinkHeights
+  orbit_subvariety_of_zilberPinkHeights
+  pureShimura_zilberPink_of_zilberPinkHeights_and_bailyBorel
+  mixedShimura_exists_isFrame_of_mem_hermitianDomain
+  mixedShimura_hull_eq_self_of_closed
+  mixedShimura_special_eq_arithmetic_orbit
+  mixedShimura_heights_bridge_of_zilberPinkHeights
+  mixedShimura_optFinite_congruence_of_zilberPinkHeights
+  mixedShimura_zilberPink_of_effectiveBound_and_four_conjuncts
 )
 
 export Vojta (

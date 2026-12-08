@@ -30,8 +30,10 @@ import Reductions.HigherDim.BombieriLangGeneral
 import Reductions.HigherDim.Faltings
 import Reductions.HigherDim.Vojta
 import Reductions.HigherDim.ZilberPink
+import Reductions.HigherDim.ZilberPinkWellDefined
 import Research.Rung0AbcSkeleton
 import Research.StageBBridges
+import Research.AbelianERH
 
 /-!
 # Automated Kernel Axiom Verification (`Audit.VerifyAxioms`)
@@ -61,7 +63,7 @@ def allowedAxioms : Array Name :=
 
 /-- The explicit Lean roots of the `Research` library (must match `lakefile.toml`). -/
 def researchModules : Array Name :=
-  #[`Research.Rung0AbcSkeleton, `Research.StageBBridges]
+  #[`Research.Rung0AbcSkeleton, `Research.StageBBridges, `Research.AbelianERH]
 
 /-- Collect all `.lean` module names under `dir` with root prefix `root`. -/
 partial def discoverModules (dir : System.FilePath) (root : Name) : IO (Array Name) := do
