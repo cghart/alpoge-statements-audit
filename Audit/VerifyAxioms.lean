@@ -12,6 +12,12 @@ import Reductions.Curves.Abc
 import Reductions.Curves.AbcToSzpiro
 import Reductions.Curves.Mordell
 import Reductions.Curves.Szpiro
+import Reductions.HigherDim
+import Reductions.HigherDim.BombieriLang
+import Reductions.HigherDim.BombieriLangGeneral
+import Reductions.HigherDim.Faltings
+import Reductions.HigherDim.Vojta
+import Reductions.HigherDim.ZilberPink
 
 /-!
 # Automated Kernel Axiom Verification (`Audit.VerifyAxioms`)
