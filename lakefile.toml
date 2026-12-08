@@ -1,6 +1,6 @@
 name = "alpoge-statements"
 version = "0.1.0"
-defaultTargets = ["StatementsOnly", "Audit", "Reductions"]
+defaultTargets = ["StatementsOnly", "Audit", "Reductions", "Research"]
 
 [[require]]
 name = "mathlib"
@@ -18,3 +18,8 @@ globs = ["Audit.+"]
 [[lean_lib]]
 name = "Reductions"
 globs = ["Reductions.+"]
+
+# Phase 2 research skeletons (explicit roots only: Research/sources/ holds external clones).
+[[lean_lib]]
+name = "Research"
+roots = ["Research.Rung0AbcSkeleton"]
