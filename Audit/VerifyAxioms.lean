@@ -30,20 +30,24 @@ import Reductions.HigherDim.BombieriLangGeneral
 import Reductions.HigherDim.Faltings
 import Reductions.HigherDim.Vojta
 import Reductions.HigherDim.ZilberPink
+import Research.Rung0AbcSkeleton
+import Research.StageBBridges
 
 /-!
 # Automated Kernel Axiom Verification (`Audit.VerifyAxioms`)
 
-Checks every constant declared in every imported `Audit.*` and `Reductions.*` module
-(regardless of namespace, including private/auxiliary declarations) using
-`Lean.collectAxioms`.
+Checks every constant declared in every imported `Audit.*`, `Reductions.*` and (explicitly
+rooted) `Research.*` module (regardless of namespace, including private/auxiliary declarations)
+using `Lean.collectAxioms`.
 
 Build-failing invariants enforced:
 1. Every `.lean` file under `Audit/` and `Reductions/` (other than `Audit/VerifyAxioms.lean`)
    must be imported here so no merged module can silently bypass verification.
-2. Zero `sorryAx` and zero custom axioms: every constant in `Audit.*` and `Reductions.*`
-   must depend ONLY on axioms in `{propext, Classical.choice, Quot.sound}`.
-3. Prints the exact list of verified modules, declaration counts, and every verified
+2. Every Lean root of the `Research` library (`researchModules`, mirroring `lakefile.toml`;
+   `Research/sources/` holds external clones and is deliberately not scanned) must be imported.
+3. Zero `sorryAx` and zero custom axioms: every constant in `Audit.*`, `Reductions.*` and
+   `Research.*` must depend ONLY on axioms in `{propext, Classical.choice, Quot.sound}`.
+4. Prints the exact list of verified modules, declaration counts, and every verified
    theorem/definition/instance with its axiom set.
 -/
 
@@ -54,6 +58,10 @@ open Lean Elab Command
 /-- The only axioms permitted in `Audit.*` and `Reductions.*`. -/
 def allowedAxioms : Array Name :=
   #[``propext, ``Classical.choice, ``Quot.sound]
+
+/-- The explicit Lean roots of the `Research` library (must match `lakefile.toml`). -/
+def researchModules : Array Name :=
+  #[`Research.Rung0AbcSkeleton, `Research.StageBBridges]
 
 /-- Collect all `.lean` module names under `dir` with root prefix `root`. -/
 partial def discoverModules (dir : System.FilePath) (root : Name) : IO (Array Name) := do
@@ -133,7 +141,7 @@ elab "#verify_audit_and_reductions" : command => do
   --    is actually imported in this verification module.
   let diskAudit ← discoverModules (System.FilePath.mk "Audit") `Audit
   let diskRed ← discoverModules (System.FilePath.mk "Reductions") `Reductions
-  let expected := (diskAudit ++ diskRed).filter (· != `Audit.VerifyAxioms)
+  let expected := (diskAudit ++ diskRed).filter (· != `Audit.VerifyAxioms) ++ researchModules
   let mut missing : Array Name := #[]
   for m in expected do
     if !modNames.contains m then
@@ -147,7 +155,7 @@ elab "#verify_audit_and_reductions" : command => do
   for idx in [:modNames.size] do
     let modName := modNames[idx]!
     let root := modName.getRoot
-    if root == `Audit || root == `Reductions then
+    if root == `Audit || root == `Reductions || root == `Research then
       let data := modData[idx]!
       targets := targets.push (modName, data.constNames)
 

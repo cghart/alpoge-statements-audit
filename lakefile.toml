@@ -22,4 +22,4 @@ globs = ["Reductions.+"]
 # Phase 2 research skeletons (explicit roots only: Research/sources/ holds external clones).
 [[lean_lib]]
 name = "Research"
-roots = ["Research.Rung0AbcSkeleton"]
+roots = ["Research.Rung0AbcSkeleton", "Research.StageBBridges"]
