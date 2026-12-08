@@ -1,5 +1,9 @@
 # `alpoge-statements-audit` — Formal Audit, Conditional Lean 4 Reductions & Study Guide for Alpöge's `statements_only.tar.gz`
 
+[![Lean Kernel Audit & Falsification Suite](https://github.com/cghart/alpoge-statements-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/cghart/alpoge-statements-audit/actions/workflows/ci.yml)
+[![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0-blue)](lean-toolchain)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Independent formal verification audit, conditional Lean 4 reduction library (**1,654 kernel-verified constants** across **33 Lean modules**), mathematical study guide, and empirical falsification suite for the **41 Lean 4 number-theory statement files** (`7,424` lines, `1,121` definitions/structures) released by Levent Alpöge on December 7, 2026 (`alpo.ge/statements_only.tar.gz`).
 
 > [!IMPORTANT]
@@ -80,15 +84,15 @@ python3 Research/gate_b3_roth.py
 
 Pull requests are welcome! Every PR is automatically gated by `SHA256SUMS.txt`, `lake build`, and `Audit/VerifyAxioms.lean` (no `sorry`s or custom axioms in `Audit/`, `Reductions/`, or `Research/`). High-leverage next steps include:
 
-1. **Discharge Quadratic & Cyclotomic Prime-Splitting Laws in Lean ([`Research/StageBBridges.lean`](Research/StageBBridges.lean)):**
+1. **[Issue #1](https://github.com/cghart/alpoge-statements-audit/issues/1) — Discharge Quadratic & Cyclotomic Prime-Splitting Laws in Lean ([`Research/StageBBridges.lean`](Research/StageBBridges.lean)):**
    Prove `dirichletFactorization_of_eulerFactors`'s per-prime Euler-factor hypothesis for quadratic fields $\mathbb{Q}(\sqrt{d})$ (via Kronecker symbols & `Ideal` splitting) and cyclotomic fields $\mathbb{Q}(\zeta_n)$, making `ERH(ℚ(√d))` and `ERH(ℚ(ζ_n))` follow unconditionally from `DirichletGRH` (`lsernau/grh-lean`).
-2. **Complete `AbcInequalityRationals.Statement ⟹ SzpiroConjecture.OverRationals` ([`Reductions/Curves/`](Reductions/Curves/)):**
+2. **[Issue #2](https://github.com/cghart/alpoge-statements-audit/issues/2) — Complete `AbcInequalityRationals.Statement ⟹ SzpiroConjecture.OverRationals` ([`Reductions/Curves/`](Reductions/Curves/)):**
    Formalize non-emptiness of Tate's algorithm (`(oggValues (W.baseChange ℚ_[p])).Nonempty`) over $\mathbb{Q}_2, \mathbb{Q}_3, \mathbb{Q}_p$ so `sInf (oggValues E)` is fully bridged over $\mathbb{Q}$ alongside our completed number-field proof in `AbcToSzpiro.lean`.
-3. **Complete Full `ZilberPinkHeights.Statement ⟹ ZilberPinkConjecture.Statement` ([`Reductions/HigherDim/ZilberPink.lean`](Reductions/HigherDim/ZilberPink.lean)):**
+3. **[Issue #3](https://github.com/cghart/alpoge-statements-audit/issues/3) — Complete Full `ZilberPinkHeights.Statement ⟹ ZilberPinkConjecture.Statement` ([`Reductions/HigherDim/ZilberPink.lean`](Reductions/HigherDim/ZilberPink.lean)):**
    Formalize the Baily–Borel `PureShimura.WellDefined` bridge to upgrade our verified `OptFinite ⟹ AtypFinite` theorem into an 8th full cross-file `Statement ⟹ Statement` reduction.
-4. **Formalize $\mathbb{P}^1_{\mathbb{Q}}$ as an Étale-Modeled `SmoothCurve` ([`Research/Rung0AbcSkeleton.lean`](Research/Rung0AbcSkeleton.lean)):**
+4. **[Issue #4](https://github.com/cghart/alpoge-statements-audit/issues/4) — Formalize $\mathbb{P}^1_{\mathbb{Q}}$ as an Étale-Modeled `SmoothCurve` ([`Research/Rung0AbcSkeleton.lean`](Research/Rung0AbcSkeleton.lean)):**
    Turn the pen-and-paper `SharpMordellConjecture.LineHeightWith 3 1 ⟺ LogAbcOverQ` dictionary into a zero-`sorry` Lean reduction `SharpMordellConjecture.Statement ⟹ RationalAbc`.
-5. **Number-Field `TwistedStepanovCertificate` Candidates ($E \ne \mathbb{Q}$, [`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md) §9.1):**
+5. **[Issue #5](https://github.com/cghart/alpoge-statements-audit/issues/5) — Number-Field `TwistedStepanovCertificate` Candidates ($E \ne \mathbb{Q}$, [`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md) §9.1):**
    Construct and test genuine $E \ne \mathbb{Q}$ witnesses $G(\lambda) \in E^\times$ (e.g., Gram determinants of `HasUnitMass`-normalized sections of $\omega(\log\Delta)^{\otimes m}$ or Tate-curve theta values on $E_\lambda$) against `falsify_harness.py` and `TwistedStepanovCertificate`.
 
 ---
