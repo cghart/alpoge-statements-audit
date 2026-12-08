@@ -7,6 +7,13 @@ import Audit.ShardC2
 import Audit.ShardD
 import Audit.ShardE
 import Reductions.Basic
+import Reductions.Analytic
+import Reductions.Analytic.ArtinFrobenius
+import Reductions.Analytic.ArtinToDedekind
+import Reductions.Analytic.ClassGroupsAndSerre
+import Reductions.Analytic.ERHCorollaries
+import Reductions.Analytic.EulerProduct
+import Reductions.Analytic.PermDet
 import Reductions.Curves
 import Reductions.Curves.Abc
 import Reductions.Curves.AbcToSzpiro
