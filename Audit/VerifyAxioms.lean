@@ -2,6 +2,7 @@ import Lean
 import Audit.Basic
 import Audit.ShardA
 import Audit.ShardB
+import Audit.ShardC1
 import Audit.ShardC2
 import Audit.ShardD
 import Audit.ShardE
