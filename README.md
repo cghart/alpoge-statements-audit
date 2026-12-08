@@ -4,12 +4,12 @@
 [![Lean 4](https://img.shields.io/badge/Lean_4-v4.36.0-blue)](lean-toolchain)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Independent formal verification audit, conditional Lean 4 reduction library (**1,654 kernel-verified constants** across **33 Lean modules**), mathematical study guide, and empirical falsification suite for the **41 Lean 4 number-theory statement files** (`7,424` lines, `1,121` definitions/structures) released by Levent Alpöge on December 7, 2026 (`alpo.ge/statements_only.tar.gz`).
+Independent formal verification audit, conditional Lean 4 reduction library (**1,887 kernel-verified constants** across **35 Lean modules**), mathematical study guide, and empirical falsification suite for the **41 Lean 4 number-theory statement files** (`7,424` lines, `1,121` definitions/structures) released by Levent Alpöge on December 7, 2026 (`alpo.ge/statements_only.tar.gz`).
 
 > [!IMPORTANT]
 > **Epistemic Scope — What This Repository Proves (and Does Not Prove)**
 > - **The 41 conjectures themselves remain open (`sorry`) in [`StatementsOnly/`](StatementsOnly/).** Every file in `StatementsOnly/` is preserved byte-for-byte identical to `statements_only.tar.gz` (enforced via [`SHA256SUMS.txt`](SHA256SUMS.txt)) and ends with `theorem statement : Statement := sorry`.
-> - **All 33 new Lean modules in [`Audit/`](Audit/), [`Reductions/`](Reductions/), and [`Research/`](Research/) contain ZERO `sorry`s, ZERO custom `axiom`s, and ZERO `native_decide` calls.** Conditional reductions take upstream statements strictly as explicit theorem hypotheses (e.g. `theorem dedekind_of_artin (h : ArtinHolomorphy.Statement) : DedekindConjecture.Statement`). A compile-time Lean 4 metaprogram ([`Audit/VerifyAxioms.lean`](Audit/VerifyAxioms.lean)) inspects the kernel environment and fails `lake build` if any declaration in `Audit/`, `Reductions/`, or `Research/` depends on anything outside `{propext, Classical.choice, Quot.sound}`.
+> - **All 35 new Lean modules in [`Audit/`](Audit/), [`Reductions/`](Reductions/), and [`Research/`](Research/) contain ZERO `sorry`s, ZERO custom `axiom`s, and ZERO `native_decide` calls.** Conditional reductions take upstream statements strictly as explicit theorem hypotheses (e.g. `theorem dedekind_of_artin (h : ArtinHolomorphy.Statement) : DedekindConjecture.Statement`). A compile-time Lean 4 metaprogram ([`Audit/VerifyAxioms.lean`](Audit/VerifyAxioms.lean)) inspects the kernel environment and fails `lake build` if any declaration in `Audit/`, `Reductions/`, or `Research/` depends on anything outside `{propext, Classical.choice, Quot.sound}`.
 
 ---
 
@@ -34,7 +34,7 @@ Independent formal verification audit, conditional Lean 4 reduction library (**1
      - `AbcInequalityFields.Statement ⟹ SzpiroConjectureSharp.OverField` matching the exact constant $7\cdot 2^{2^{(d+3)!^{160}(36m+42)^2}}+72$ ([`Reductions/Curves/AbcToSzpiro.lean`](Reductions/Curves/AbcToSzpiro.lean))
      - `PolynomialValues.Statement ⟹` full 1923 Fueter–Pólya Conjecture (`PairingUnique` & `NotOntoNat`) ([`Reductions/Diophantine/FueterPolya.lean`](Reductions/Diophantine/FueterPolya.lean))
      - `BombieriLangHeights` / `BombieriLangHypersurface ⟹ BombieriLang` & `HyperbolicFinite`, plus an **unconditional** proof of `SizedDataExist` ([`Reductions/HigherDim/BombieriLangGeneral.lean`](Reductions/HigherDim/BombieriLangGeneral.lean))
-     - Habegger–Pila / Daw–Ren `OptFinite ⟹ AtypFinite` reduction for Zilber–Pink ([`Reductions/HigherDim/ZilberPink.lean`](Reductions/HigherDim/ZilberPink.lean))
+     - Habegger–Pila / Daw–Ren `OptFinite ⟹ AtypFinite` reduction for Zilber–Pink, plus unconditional frame existence (`exists_isFrame_of_mem_hermitianDomain`), full discharges of `OrbitSubvariety` and `LeastSpecialContainer` from `ZilberPinkHeights.Statement`, and mixed-Shimura bridges ([`Reductions/HigherDim/ZilberPink.lean`](Reductions/HigherDim/ZilberPink.lean), [`Reductions/HigherDim/ZilberPinkWellDefined.lean`](Reductions/HigherDim/ZilberPinkWellDefined.lean))
      - Formal obstruction proofs explaining why certain classical pairs (`EffectiveRidout ⊬ EffectiveRoth`, `LargeImageAbove ⊬ SerreUniformityRatAbove`) are *not* direct formal implications due to tighter downstream constants.
 
 3. **Mathematical Study Guide & Forensic Blueprint ([`STUDY_GUIDE.md`](STUDY_GUIDE.md)):**
@@ -43,10 +43,10 @@ Independent formal verification audit, conditional Lean 4 reduction library (**1
 
 4. **Phase 2 Primary-Source Forensics, Rung-0 Bridges & Empirical Falsification Gates ([`Research/`](Research/)):**
    - Cross-examines `lsernau/grh-lean` ([`Research/GRH_STEPANOV_MECHANISM.md`](Research/GRH_STEPANOV_MECHANISM.md)) and Scholze/Aoki/Chojecki's 2026 *Gestalten* / absolute-shtuka papers ([`Research/ABSOLUTE_SHTUKA_SYNTHESIS.md`](Research/ABSOLUTE_SHTUKA_SYNTHESIS.md)) against the genus-0 `MilnorWood` gap ([`Research/RUNG0_MILNOR_WOOD_GAP.md`](Research/RUNG0_MILNOR_WOOD_GAP.md)).
-   - Proves in Lean ([`Research/Rung0AbcSkeleton.lean`](Research/Rung0AbcSkeleton.lean), [`Research/StageBBridges.lean`](Research/StageBBridges.lean)):
+   - Proves in Lean ([`Research/Rung0AbcSkeleton.lean`](Research/Rung0AbcSkeleton.lean), [`Research/StageBBridges.lean`](Research/StageBBridges.lean), [`Research/AbelianERH.lean`](Research/AbelianERH.lean)):
      - `Der(ℤ, M) = 0` (`int_derivation_eq_zero`) and formal vacuity of `IsDisc`/`IsMarkedDisc` at genus $g = 0$;
      - Number-field `TwistedStepanovCertificate` / `PerPrimeTwistedStepanov ⟹ TextbookAbcOverQ` & `AbcInequalityRationals.Statement` (enforcing the Scholze–Stix single-global-$G \in E^\times$ criterion via field norms and the product formula);
-     - `DirichletLZerosOnLine` (matching `lsernau/grh-lean`) $\implies$ `DirichletGRH ⟹ ERHFor F` for any number field whose Dedekind zeta factors into Dirichlet $L$-functions.
+     - `DirichletLZerosOnLine` (matching `lsernau/grh-lean`) $\implies$ `DirichletGRH ⟹ ERHFor F` **unconditionally** for all cyclotomic fields $\mathbb{Q}(\zeta_n)$, all subfields of cyclotomic fields, and all quadratic number fields (`Module.finrank ℚ F = 2`).
    - Establishes the uniform genus-0 pluriform height deficit bound $\delta^*(m) \le \frac{\log c}{m} + \frac{1}{2}\log(32\pi m)$ while empirically falsifying naive $E = \mathbb{Q}$ surrogates and documenting the `grh-lean` non-abelian $S_3$ census and Siegel diagonal-index experiments ([`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md)).
 
 ---
@@ -68,7 +68,7 @@ lake exe cache get
 lake build
 lake env lean Audit/VerifyAxioms.lean
 ```
-`Audit/VerifyAxioms.lean` verifies all **1,654 constants** across all **33 modules** in `Audit/`, `Reductions/`, and `Research/`, failing the build if any constant uses `sorryAx`, `Lean.ofReduceBool` (`native_decide`), or any custom axiom outside `{propext, Classical.choice, Quot.sound}`.
+`Audit/VerifyAxioms.lean` verifies all **1,887 constants** across all **35 modules** in `Audit/`, `Reductions/`, and `Research/`, failing the build if any constant uses `sorryAx`, `Lean.ofReduceBool` (`native_decide`), or any custom axiom outside `{propext, Classical.choice, Quot.sound}`.
 
 ### 3. Run the Python Falsification & Numerical Gate Suite
 ```bash
@@ -84,12 +84,12 @@ python3 Research/gate_b3_roth.py
 
 Pull requests are welcome! Every PR is automatically gated by `SHA256SUMS.txt`, `lake build`, and `Audit/VerifyAxioms.lean` (no `sorry`s or custom axioms in `Audit/`, `Reductions/`, or `Research/`). High-leverage next steps include:
 
-1. **[Issue #1](https://github.com/cghart/alpoge-statements-audit/issues/1) — Discharge Quadratic & Cyclotomic Prime-Splitting Laws in Lean ([`Research/StageBBridges.lean`](Research/StageBBridges.lean)):**
-   Prove `dirichletFactorization_of_eulerFactors`'s per-prime Euler-factor hypothesis for quadratic fields $\mathbb{Q}(\sqrt{d})$ (via Kronecker symbols & `Ideal` splitting) and cyclotomic fields $\mathbb{Q}(\zeta_n)$, making `ERH(ℚ(√d))` and `ERH(ℚ(ζ_n))` follow unconditionally from `DirichletGRH` (`lsernau/grh-lean`).
+1. ✅ **[Issue #1](https://github.com/cghart/alpoge-statements-audit/issues/1) (Resolved in [`Research/AbelianERH.lean`](Research/AbelianERH.lean)) — Quadratic & Cyclotomic `DirichletGRH ⟹ ERH`:**
+   Discharged unconditionally for all cyclotomic fields `CyclotomicField n ℚ`, all subfields of cyclotomic fields (`F →+* CyclotomicField n ℚ`), and all quadratic number fields (`finrank ℚ F = 2`).
 2. **[Issue #2](https://github.com/cghart/alpoge-statements-audit/issues/2) — Complete `AbcInequalityRationals.Statement ⟹ SzpiroConjecture.OverRationals` ([`Reductions/Curves/`](Reductions/Curves/)):**
    Formalize non-emptiness of Tate's algorithm (`(oggValues (W.baseChange ℚ_[p])).Nonempty`) over $\mathbb{Q}_2, \mathbb{Q}_3, \mathbb{Q}_p$ so `sInf (oggValues E)` is fully bridged over $\mathbb{Q}$ alongside our completed number-field proof in `AbcToSzpiro.lean`.
-3. **[Issue #3](https://github.com/cghart/alpoge-statements-audit/issues/3) — Complete Full `ZilberPinkHeights.Statement ⟹ ZilberPinkConjecture.Statement` ([`Reductions/HigherDim/ZilberPink.lean`](Reductions/HigherDim/ZilberPink.lean)):**
-   Formalize the Baily–Borel `PureShimura.WellDefined` bridge to upgrade our verified `OptFinite ⟹ AtypFinite` theorem into an 8th full cross-file `Statement ⟹ Statement` reduction.
+3. **[Issue #3](https://github.com/cghart/alpoge-statements-audit/issues/3) — Discharge Remaining Baily–Borel Analytic Conjuncts (`SpecialSubvariety` & `MaxChainDim`) for `ZilberPinkHeights ⟹ ZilberPinkConjecture` ([`Reductions/HigherDim/ZilberPinkWellDefined.lean`](Reductions/HigherDim/ZilberPinkWellDefined.lean)):**
+   Unconditional `IsFrame` existence, `OrbitSubvariety` (Conjunct 1), `LeastSpecialContainer` (Conjunct 4), and mixed-Shimura `hull` / `Heights` bridges are now proved; discharging Conjuncts 2 & 3 completes an 8th full `Statement ⟹ Statement` reduction.
 4. **[Issue #4](https://github.com/cghart/alpoge-statements-audit/issues/4) — Formalize $\mathbb{P}^1_{\mathbb{Q}}$ as an Étale-Modeled `SmoothCurve` ([`Research/Rung0AbcSkeleton.lean`](Research/Rung0AbcSkeleton.lean)):**
    Turn the pen-and-paper `SharpMordellConjecture.LineHeightWith 3 1 ⟺ LogAbcOverQ` dictionary into a zero-`sorry` Lean reduction `SharpMordellConjecture.Statement ⟹ RationalAbc`.
 5. **[Issue #5](https://github.com/cghart/alpoge-statements-audit/issues/5) — Number-Field `TwistedStepanovCertificate` Candidates ($E \ne \mathbb{Q}$, [`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md) §9.1):**
@@ -103,9 +103,9 @@ Pull requests are welcome! Every PR is automatically gated by `SHA256SUMS.txt`, 
 | :--- | :--- |
 | [`StatementsOnly/`](StatementsOnly/) | The 41 unmodified Lean 4 statement files from `alpo.ge/statements_only.tar.gz` + [`SHA256SUMS.txt`](SHA256SUMS.txt). |
 | [`AUDIT_REPORT.md`](AUDIT_REPORT.md) & [`Audit/`](Audit/) | Executive 41-file faithfulness matrix, 6 domain shard reports, 118 zero-`sorry` Lean audit theorems, and [`Audit/VerifyAxioms.lean`](Audit/VerifyAxioms.lean). |
-| [`DEPENDENCY_DAG.md`](DEPENDENCY_DAG.md) & [`Reductions/`](Reductions/) | Implication DAGs and 20 Lean 4 modules proving 7 full `Statement ⟹ Statement` reductions, 91+ sub-reductions, and formal constant-obstruction theorems. |
+| [`DEPENDENCY_DAG.md`](DEPENDENCY_DAG.md) & [`Reductions/`](Reductions/) | Implication DAGs and 21 Lean 4 modules proving 7 full `Statement ⟹ Statement` reductions, 95+ sub-reductions, and formal constant-obstruction theorems. |
 | [`STUDY_GUIDE.md`](STUDY_GUIDE.md) | Complete mathematical translation of all 41 statements and forensic dissection of the 7 leaked proof engines. |
-| [`Research/`](Research/) | Phase 2 primary-source dissections (`grh-lean` & Scholze/Chojecki absolute shtukas), `Rung0AbcSkeleton.lean`, `StageBBridges.lean`, Python/SymPy falsification gates, and [`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md). |
+| [`Research/`](Research/) | Phase 2 primary-source dissections (`grh-lean` & Scholze/Chojecki absolute shtukas), `Rung0AbcSkeleton.lean`, `StageBBridges.lean`, `AbelianERH.lean`, Python/SymPy falsification gates, and [`Research/STAGE_B_VERDICT.md`](Research/STAGE_B_VERDICT.md). |
 | [`docs/methodology/`](docs/methodology/) | Reproducible multi-model verification & falsification briefs (`Gemini 4 Neon`, `Claude Opus 5.5`, `GPT-6.2 Astra`). |
 
 ---
