@@ -8,7 +8,7 @@ Lean 4 statements in `StatementsOnly/`:
       (`StatementsOnly/AbcInequalityRationals.lean`)
   (b) Extremal rational approximations to algebraic numbers via continued fractions
       (`StatementsOnly/EffectiveRoth.lean`)
-  (c) Genus-0 Laurent-disc (`IsMarkedDisc`), pluriform mass (`HasUnitMass`),
+  (c) Genus-0 separating-disc surrogate, pluriform mass (`HasUnitMass`),
       p-adic integrality (`IsIntegralForm`), and `PolarFormsLe` evaluators over Q
       (`StatementsOnly/SharpMordellConjecture.lean`)
   (d) Dedekind zeta, Dirichlet L-function, and S_3 Artin L-function evaluators
@@ -203,55 +203,67 @@ class SzpiroCurve:
         return math.log(abs(self.delta_min)) / math.log(self.conductor)
 
 
-def frey_curve_from_abc(t: AbcTriple) -> SzpiroCurve:
-    """
-    Construct the Frey-Hellegouarch elliptic curve attached to coprime a + b = c.
-    For a + b = c with 2 | abc, arrange signed coprime (A, B, C) with A + B + C = 0,
-    B even, A == -1 (mod 4). Then E: y^2 = x(x - A)(x + B) has:
-      - At every odd prime p | ABC: multiplicative reduction, v_p(Delta_min) = 2*v_p(ABC), v_p(N) = 1.
-      - At p = 2 with v = v_2(B) >= 4: minimal model
-            y^2 + xy = x^3 + ((B - A - 1)/4) x^2 - (AB/16) x
-        has Delta_min = 2^{-8} (ABC)^2; if v == 4 then good reduction at 2 (v_2(N)=0),
-        if v >= 5 then multiplicative reduction at 2 (v_2(N)=1).
-      - At p = 2 with 1 <= v_2(B) <= 3: standard model y^2 = x(x - A)(x + B) has
-        Delta = 16 (ABC)^2, additive reduction at 2 (conductor exponent f_2 in {3, 4, 5};
-        specifically f_2 = 5 for v_2=1, f_2 = 4 for v_2=2 or 3 with A == -1 mod 4).
+@dataclass(frozen=True)
+class LocalCurveInvariant:
+    """Local invariants of the normalized Frey curve, with v_p(p) = 1."""
+    v_p_delta_min: int
+    f_p: int
+    reduction_type: str
+    v_p_q: Optional[int]
+
+
+def frey_local_invariants(t: AbcTriple) -> dict[int, LocalCurveInvariant]:
+    """Return local data at every p | abc, including 2 when it has good reduction.
+
+    We use y² = x(x−A)(x+B), with B even and A ≡ −1 mod 4. This is a
+    rational quadratic twist of a Legendre curve with cross-ratio λ = a/c.
+    Primes outside abc have good reduction. At multiplicative primes,
+    j(q) = 1/q + 744 + ... gives v_p(q) = −v_p(j) = v_p(Δ_min), also
+    for nonsplit reduction over its unramified quadratic splitting field.
+    At the other primes of this family j is integral and v_p_q is None.
+
+    The 2-adic conductor table is in E. Soto Ballesteros, Prop. 4.3.1 and footnote 6:
+    https://diposit.ub.edu/server/api/core/bitstreams/9da65f62-6f7a-4c5d-bf4a-387015c0fda5/content#page=90
     """
     t.verify()
-    # Identify the even term among (a, b, -c)
-    terms = [t.a, t.b, -t.c]
-    evens = [x for x in terms if x % 2 == 0]
-    assert len(evens) == 1, "Exactly one of a, b, c is even"
-    B = evens[0]
-    odds = [x for x in terms if x % 2 != 0]
-    A, C = odds[0], odds[1]
-    if A % 4 != 3:  # ensure A == -1 (mod 4)
-        A, B, C = -A, -B, -C
-    assert A + B + C == 0 and A % 4 == 3 and B % 2 == 0
-
-    v2 = v_p_int(B, 2)
-    rad_odd = natural_radical(abs(A * B * C))
-    if rad_odd % 2 == 0:
-        rad_odd //= 2
-
-    if v2 >= 4:
-        a1, a2, a3, a4, a6 = 1, (B - A - 1) // 4, 0, -(A * B) // 16, 0
-        delta_min = (A * B * C) ** 2 >> 8
-        n2 = 1 if v2 == 4 else 2
-        conductor = rad_odd * n2
+    factors = prime_factorization(t.a * t.b * t.c)
+    k = factors.pop(2)
+    if k <= 3:
+        two = LocalCurveInvariant(2 * k + 4, 5 if k == 1 else 3, "additive", None)
+    elif k == 4:
+        two = LocalCurveInvariant(0, 0, "good", None)
     else:
-        # Standard Frey model y^2 = x(x - A)(x + B) = x^3 + (B - A)x^2 - AB x
-        a1, a2, a3, a4, a6 = 0, B - A, 0, -A * B, 0
-        delta_min = 16 * (A * B * C) ** 2
-        # Additive reduction at p = 2 (standard Frey conductor table)
-        f2 = 5 if v2 == 1 else (3 if v2 == 3 and (A + B) % 8 == 7 else 4)
-        conductor = rad_odd * (2 ** f2)
+        two = LocalCurveInvariant(2 * k - 8, 1, "multiplicative", 2 * k - 8)
+    local = {2: two}
+    for p, e in sorted(factors.items()):
+        local[p] = LocalCurveInvariant(2 * e, 1, "multiplicative", 2 * e)
+    return local
 
+
+def frey_curve_from_abc(t: AbcTriple) -> SzpiroCurve:
+    """Construct a global minimal model of the normalized Frey curve.
+
+    The starting model has Δ = 16(ABC)² and c4 = 16(A²+AB+B²).
+    At an odd prime dividing ABC the latter is a unit. At 2, k = v_2(B)
+    ≤ 3 gives v_2(Δ) < 12, hence minimality. For k ≥ 4 the substitution
+    x = 4X, y = 8Y + 4X divides Δ by 2^12 and makes c4 a 2-adic unit.
+    """
+    local = frey_local_invariants(t)
+    terms = (t.a, t.b, -t.c)
+    B = next(x for x in terms if x % 2 == 0)
+    A = next(x for x in terms if x % 2)
+    if A % 4 != 3:
+        A, B = -A, -B
+
+    if B % 16 == 0:
+        coeffs = (1, (B - A - 1) // 4, 0, -(A * B) // 16, 0)
+    else:
+        coeffs = (0, B - A, 0, -A * B, 0)
     return SzpiroCurve(
         name=f"Frey({t.name})",
-        a_invs=(a1, a2, a3, a4, a6),
-        delta_min=delta_min,
-        conductor=conductor,
+        a_invs=coeffs,
+        delta_min=math.prod(p**v.v_p_delta_min for p, v in local.items()),
+        conductor=math.prod(p**v.f_p for p, v in local.items()),
     )
 
 
@@ -446,12 +458,12 @@ def test_roth_candidate_bound(
 
 
 # =============================================================================
-# (c) Genus-0 Laurent-Disc (`IsMarkedDisc`) & Logarithmic Pluriform (`PolarFormsLe`)
+# (c) Genus-0 separating-disc surrogate and logarithmic pluriforms (`PolarFormsLe`)
 # =============================================================================
 
 @dataclass(frozen=True)
 class MarkedDiscEvaluation:
-    """Numerical evaluation of IsMarkedDisc / diffHeight at g = 0 over Q."""
+    """Radii and heights for the degree-one separating-disc surrogate over Q."""
     points: Tuple[Fraction, ...]
     bad_primes: Tuple[int, ...]
     mu_inf: float
@@ -491,11 +503,13 @@ def diff_height_Q(points: Sequence[Fraction]) -> Tuple[float, Tuple[int, ...]]:
     return h, bad_primes
 
 
-def evaluate_marked_disc_g0(points: Sequence[Fraction]) -> MarkedDiscEvaluation:
+def separating_disc_g0_surrogate(points: Sequence[Fraction]) -> MarkedDiscEvaluation:
     """
-    Evaluate optimal g = 0 marked-disc radii (mu_inf, nu_p) for A = Q[X^{-1}]
-    with marked points chi_i(P(u)) = P(alpha_i), verifying the k=1 separating
-    disc condition:
+    Compute optimal radii for the k=1 separating-disc surrogate on Q[X^{-1}].
+    In Lean, Set.Icc (2*g) (4*g) = {0} at g=0. As isMarkedDisc_zero_iff
+    shows, the marked-polynomial clause is vacuous: the constant 1 witnesses
+    k=0. The coordinate order and leading-coefficient clause still applies.
+    Here we impose the additional degree-one condition at each marked point:
       f = mu * iota(u) + c_0 = X^{-1} + (mu*beta_0 + c_0)
       with v(coeff_m(f)) <= 1 and v(mu * alpha_i + c_0) <= 1 for all i.
     """
@@ -540,6 +554,10 @@ def evaluate_marked_disc_g0(points: Sequence[Fraction]) -> MarkedDiscEvaluation:
     )
 
 
+# Compatibility for callers of the Stage A harness.
+evaluate_marked_disc_g0 = separating_disc_g0_surrogate
+
+
 def check_candidate_disc_radii(
     points: Sequence[Fraction],
     mu_inf: float,
@@ -569,16 +587,6 @@ def check_candidate_disc_radii(
     return True, h
 
 
-# Precomputed Gauss-Legendre nodes/weights cache for fast 2D pluriform mass quadrature
-_GL_CACHE: Dict[int, Tuple["np.ndarray", "np.ndarray"]] = {}
-
-
-def _gl_nodes_weights(n: int):
-    if n not in _GL_CACHE:
-        _GL_CACHE[n] = np.polynomial.legendre.leggauss(n)
-    return _GL_CACHE[n]
-
-
 def pluriform_mass_integral_3pt(
     lam: float,
     r1: int = 2,
@@ -587,182 +595,19 @@ def pluriform_mass_integral_3pt(
     m: int = 3,
     n_quad: int = 20,
 ) -> float:
+    """Evaluate the three-mark planar integral by the star-triangle identity.
+
+    The exponents r_i/m sum to two. The complex beta integral after a
+    Mobius substitution gives a gamma factor per mark and distance powers
+    for each opposite pair. n_quad is retained for Stage A callers.
     """
-    Fast, accurate 2D quadrature of the HasUnitMass integral for 3 real marked points
-    normalized to {0, lam, 1} with 0 < lam < 1:
-      I(lam; r1, r2, r3, m) = int_C |w|^(-2*r1/m) |w - lam|^(-2*r2/m) |w - 1|^(-2*r3/m) dA(w)
-    Requires 1 <= r_i < m and r1 + r2 + r3 == 2*m.
-    Splits C into 3 conformal/polar subregions so accuracy is preserved even for lam ~ 1e-30.
-    """
-    assert 0.0 < lam < 1.0, f"Expected 0 < lam < 1, got {lam}"
-    assert r1 + r2 + r3 == 2 * m and all(0 < r < m for r in (r1, r2, r3))
-    e1, e2, e3 = 2.0 * r1 / m, 2.0 * r2 / m, 2.0 * r3 / m
-    a1, a2, a3 = 2.0 - e1, 2.0 - e2, 2.0 - e3  # > 0 since r_i < m
-
-    if not HAS_NUMPY:
-        # Pure-Python fallback (cruder midpoint polar grid)
-        return _pluriform_mass_fallback(lam, e1, e2, e3, a1, a2, a3)
-
-    xi, wi = _gl_nodes_weights(n_quad)
-    # Map [-1, 1] -> [0, 1] and [0, pi] (by conjugation symmetry, double the upper half-plane)
-    t_nodes = 0.5 * (xi + 1.0)
-    t_weights = 0.5 * wi
-    th_nodes = 0.5 * math.pi * (xi + 1.0)
-    th_weights = 0.5 * math.pi * wi
-    T, TH = np.meshgrid(t_nodes, th_nodes, indexing="ij")
-    W = np.outer(t_weights, th_weights)
-    EXP_ITH = np.exp(1j * TH)
-
-    # Split radius R_split = sqrt(lam) separates the {0, lam} cluster from {1, inf}
-    # To avoid overlapping disks when lam is close to 1, clamp R_mid = min(0.5*lam, 0.25)
-    # Better: partition C into 4 clean disjoint disks/annuli:
-    #   D1: |w| < lam/2                   (centered at 0, contains only 0)
-    #   D2: |w - lam| < lam/2             (centered at lam, contains only lam) -> wait, D1 and D2 touch at lam/2!
-    # Cleanest disjoint partition of C for 0 < lam <= 1/2 (if lam > 1/2, reflect w -> 1 - w swapping r1 <-> r3):
-    if lam > 0.5:
-        return pluriform_mass_integral_3pt(1.0 - lam, r3, r2, r1, m, n_quad=n_quad)
-
-    # Now 0 < lam <= 0.5. Let R0 = 0.5 * lam, R1 = 0.25 (<= 1 - lam - R0? If lam=0.5, 1-lam=0.5, R0=0.25, R1=0.25 touch!)
-    # So use R_cluster = min(2.0 * lam, 0.5) if lam < 0.25 else 0.75:
-    # Actually even simpler: rescale inner region |w| <= R_cut = sqrt(lam)/2?
-    # Check: for 0 < lam <= 0.5:
-    #   - Disk around 0 of radius r0 = 0.45 * lam: disjoint from lam (dist 0.55*lam) and 1.
-    #   - Disk around lam of radius r0 = 0.45 * lam: disjoint from 0 and 1 (since 1.45*lam <= 0.725 < 1).
-    #   - Disk around 1 of radius r1 = 0.25: disjoint from both disks since 1 - 0.25 = 0.75 > 0.725.
-    #   - Outer region: C \ (D(0, r0) U D(lam, r0) U D(1, r1)) integrated in log-polar coordinates around 0!
-    # Wait: in log-polar around 0, the boundary of D(lam, r0) is non-circular; an even cleaner partition uses
-    # ONLY concentric annuli + 2 disks inside the inner ball:
-    #   1) Inner ball |w| <= R_in = 0.5 (Wait: if lam << 1, use |w| <= R_in = min(0.5, sqrt(lam))):
-    #      Inside |w| <= R_in, substitute w = lam * z, so |z| <= R_in / lam = Z_max >= sqrt(2).
-    #      Split |z| <= Z_max into:
-    #        (1a) |z| <= 0.5  (polar around 0, r = 0.5 * t^(1/a1))
-    #        (1b) |z - 1| <= 0.45 (polar around 1, r = 0.45 * t^(1/a2))
-    #        (1c) remaining part of |z| <= 2.0 (mask out |z|<=0.5 and |z-1|<=0.45? No, masking loses spectral accuracy!)
-    # For spectral accuracy without masks, use 3 smooth half-plane / strip / bipolar regions, OR
-    # observe that with w = u + i v, on each half-disk:
-    #   In z-plane (w = lam * z):
-    #     - Left half of |z| <= Z_max with Re(z) <= 0.5: polar around 0, max radius rho(th) = min(Z_max, 0.5/cos(th))!
-    #     - Right half of |z| <= Z_max with Re(z) > 0.5: polar around 1, max radius rho(th) = exact distance to boundary!
-    # That's 100% EXACT, DISJOINT, ZERO OVERLAP, NO MASKING, AND SPECTRAL!
-
-    R_in = math.sqrt(lam) * 0.5 if lam < 0.25 else 0.5  # Wait: need lam < R_in < 1 - 0.25
-    # Guarantee 1.2 * lam <= R_in <= 0.75 for all 0 < lam <= 0.5:
-    R_in = max(1.2 * lam, min(0.65, math.sqrt(lam)))
-    Z_max = R_in / lam  # >= 1.2
-
-    total = 0.0
-
-    # --- Piece 1: |w| <= R_in, rescaled w = lam * z, |z| <= Z_max ---
-    # Scaling factor: dA(w) / (|w|^e1 |w-lam|^e2) = lam^(2 - e1 - e2) dA(z) / (|z|^e1 |z-1|^e2)
-    scale_in = lam ** (2.0 - e1 - e2)
-
-    # Piece 1a: {z : |z| <= Z_max, Re(z) <= 0.5}, polar around z = 0
-    # Upper half-plane th in [0, pi]:
-    #   cos(th) > 0 and 0.5/cos(th) < Z_max => r_max(th) = 0.5 / cos(th), else Z_max.
-    cos_th = np.cos(th_nodes)
-    r_max_1a = np.where(cos_th > 0.5 / Z_max, 0.5 / np.maximum(cos_th, 1e-15), Z_max)
-    R_MAX_1a = r_max_1a[None, :]
-    # Substitution r = R_max * t^(1/a1) => r^(1 - e1) dr = (R_max^a1 / a1) dt
-    r_1a = R_MAX_1a * (T ** (1.0 / a1))
-    z_1a = r_1a * EXP_ITH
-    jac_1a = (R_MAX_1a ** a1) / a1
-    val_1a = jac_1a / (np.abs(z_1a - 1.0) ** e2 * np.abs(lam * z_1a - 1.0) ** e3)
-    total += 2.0 * scale_in * float(np.sum(W * val_1a))
-
-    # Piece 1b: {z : |z| <= Z_max, Re(z) > 0.5}, polar around z = 1 (z = 1 + r e^{i th})
-    # Boundary condition |1 + r e^{i th}| = Z_max => r^2 + 2 r cos(th) + 1 - Z_max^2 = 0
-    # => r_circ(th) = -cos(th) + sqrt(cos^2(th) + Z_max^2 - 1)
-    # Boundary condition Re(1 + r e^{i th}) = 0.5 => r cos(th) = -0.5 (for cos(th) < 0)
-    r_circ_1b = -cos_th + np.sqrt(cos_th ** 2 + (Z_max ** 2 - 1.0))
-    r_line_1b = np.where(cos_th < -1e-15, -0.5 / np.minimum(cos_th, -1e-15), np.inf)
-    r_max_1b = np.minimum(r_circ_1b, r_line_1b)
-    R_MAX_1b = r_max_1b[None, :]
-    r_1b = R_MAX_1b * (T ** (1.0 / a2))
-    z_1b = 1.0 + r_1b * EXP_ITH
-    jac_1b = (R_MAX_1b ** a2) / a2
-    val_1b = jac_1b / (np.abs(z_1b) ** e1 * np.abs(lam * z_1b - 1.0) ** e3)
-    total += 2.0 * scale_in * float(np.sum(W * val_1b))
-
-    # --- Piece 2: |w| >= R_in ---
-    # Split into:
-    #   2a: {w : |w - 1| <= R_1} where R_1 = 0.5 * (1 - R_in) (pure disk around 1, disjoint from |w|<=R_in)
-    #   2b: {w : |w| >= R_in, |w - 1| >= R_1} -> even cleaner: split |w| >= R_in along Re(w) = x_split = 0.5*(1 + R_in)?
-    #   Wait: 1 is at Re(w) = 1 > R_in! So polar around w = 1 on {w : |w| >= R_in and |w - 1| <= 1 - R_in}
-    #   Wait: |w - 1| <= R_1 = 0.9 * (1 - R_in) is strictly inside |w| > R_in!
-    #   Even better: split |w| >= R_in at |w| = 2.0:
-    #     - Piece 2a: {w : |w| >= R_in, |w| <= 2.0, Re(w) > R_in} -> wait, simpler:
-    #     Use the EXACT SAME half-plane split in the w-plane!
-    #     Let x_mid = 0.5 * (1.0 + R_in) (so R_in < x_mid < 1.0):
-    #       - Piece 2a: {w : |w| >= R_in, |w - 1| <= R_out} where R_out = 1.0 - R_in (pure disk around 1, tangent to |w|=R_in)
-    #       Wait: if we use {w : |w| >= R_in} split by Re(w) <= x_mid vs Re(w) > x_mid:
-    #         - Left part (|w| >= R_in, Re(w) <= x_mid): polar around 0 with u = 1/r!
-    #           Wait: for cos(th) > 0, ray from 0 hits Re(w) = x_mid at r = x_mid / cos(th) > R_in;
-    #           for cos(th) <= 0, ray goes to infinity (r in [R_in, inf))!
-    #           In both cases, with u = 1/r in [u_min(th), 1/R_in]:
-    #           r dr / r^4 = u du (COMPLETELY SMOOTH, ZERO SINGULARITIES!).
-    #         - Right part (|w| >= R_in, Re(w) > x_mid): since x_mid > R_in, EVERY point with Re(w) > x_mid
-    #           AUTOMATICALLY satisfies |w| >= Re(w) > x_mid > R_in!
-    #           So the right part is JUST the half-plane {w : Re(w) > x_mid}!
-    #           Split {Re(w) > x_mid} into:
-    #             (2b) |w - 1| <= d_1 = 1 - x_mid (disk around 1, r = d_1 * t^(1/a3), ZERO overlap!)
-    #             (2c) Re(w) > x_mid and |w - 1| > d_1: polar around 1 with u = 1/r in [u_min(th), 1/d_1]!
-    # OH!! THAT'S 100% EXACT, DISJOINT, ZERO OVERLAP, AND EVERY SINGULARITY IS ANALYTICALLY REMOVED!
-
-    x_mid = 0.5 * (1.0 + R_in)
-    d1 = 1.0 - x_mid  # > 0
-
-    # Piece 2a: {w : |w| >= R_in, Re(w) <= x_mid}, polar around 0 with u = 1/r
-    # For cos(th) > 0: r in [R_in, x_mid / cos(th)] => u in [cos(th)/x_mid, 1/R_in]
-    # For cos(th) <= 0: r in [R_in, inf) => u in [0, 1/R_in]
-    u_min_2a = np.where(cos_th > 0.0, cos_th / x_mid, 0.0)
-    u_max_2a = 1.0 / R_in
-    U_MIN_2a = u_min_2a[None, :]
-    du_2a = u_max_2a - U_MIN_2a
-    u_2a = U_MIN_2a + du_2a * T
-    # r = 1/u; r dr = -du / u^3; |w|^e1 |w-lam|^e2 |w-1|^e3 = u^(-4) |1 - lam*u*e^{-ith}|^e2 |1 - u*e^{-ith}|^e3
-    # (since e1 + e2 + e3 = 4). Thus r dr / denom = u du / (|1 - lam*u*e^{-ith}|^e2 |1 - u*e^{-ith}|^e3)!
-    # Wait: w = e^{ith}/u => w - lam = e^{ith}/u * (1 - lam * u * e^{-ith})
-    exp_neg = np.conj(EXP_ITH)
-    val_2a = (du_2a * u_2a) / (
-        np.abs(1.0 - lam * u_2a * exp_neg) ** e2 * np.abs(1.0 - u_2a * exp_neg) ** e3
+    assert 0 < lam < 1
+    assert r1 + r2 + r3 == 2*m and all(0 < r < m for r in (r1, r2, r3))
+    log_mass = math.log(math.pi) + sum(
+        math.lgamma((m-r)/m) - math.lgamma(r/m) for r in (r1, r2, r3)
     )
-    total += 2.0 * float(np.sum(W * val_2a))
-
-    # Piece 2b: {w : |w - 1| <= d1}, polar around 1 with r = d1 * t^(1/a3)
-    r_2b = d1 * (T ** (1.0 / a3))
-    w_2b = 1.0 + r_2b * EXP_ITH
-    jac_2b = (d1 ** a3) / a3
-    val_2b = jac_2b / (np.abs(w_2b) ** e1 * np.abs(w_2b - lam) ** e2)
-    total += 2.0 * float(np.sum(W * val_2b))
-
-    # Piece 2c: {w : Re(w) > x_mid, |w - 1| > d1}, polar around 1 with u = 1/r
-    # w = 1 + e^{ith}/u; Re(w) > x_mid <=> 1 + cos(th)/u > x_mid <=> cos(th)/u > -d1.
-    # For cos(th) >= 0: r in [d1, inf) => u in [0, 1/d1].
-    # For cos(th) < 0: r in [d1, -d1/cos(th)] => u in [-cos(th)/d1, 1/d1].
-    u_min_2c = np.where(cos_th < 0.0, -cos_th / d1, 0.0)
-    u_max_2c = 1.0 / d1
-    U_MIN_2c = u_min_2c[None, :]
-    du_2c = u_max_2c - U_MIN_2c
-    u_2c = U_MIN_2c + du_2c * T
-    # w = 1 + e^{ith}/u = e^{ith}/u * (1 + u e^{-ith});
-    # w - lam = (1 - lam) + e^{ith}/u = e^{ith}/u * (1 + (1 - lam) u e^{-ith});
-    # |w - 1| = 1/u.
-    # Again e1 + e2 + e3 = 4, so r dr / denom = u du / (|1 + u e^{-ith}|^e1 |1 + (1-lam) u e^{-ith}|^e2)!
-    val_2c = (du_2c * u_2c) / (
-        np.abs(1.0 + u_2c * exp_neg) ** e1 * np.abs(1.0 + (1.0 - lam) * u_2c * exp_neg) ** e2
-    )
-    total += 2.0 * float(np.sum(W * val_2c))
-
-    return total
-
-
-def _pluriform_mass_fallback(
-    lam: float, e1: float, e2: float, e3: float, a1: float, a2: float, a3: float
-) -> float:
-    """Pure-Python fallback when numpy is unavailable."""
-    # Simple asymptotic/midpoint estimate for fallback environments
-    scale_in = lam ** (2.0 - e1 - e2)
-    return scale_in * (2.0 * math.pi / a1 + 2.0 * math.pi / a2) + 2.0 * math.pi / a3
+    log_mass -= 2*((m-r3)*math.log(lam) + (m-r1)*math.log1p(-lam))/m
+    return math.exp(log_mass)
 
 
 @dataclass(frozen=True)
@@ -1056,8 +901,36 @@ def run_self_tests(verbose: bool = True) -> float:
     t0 = time.perf_counter()
     log("\n[1/4] Extremal abc Triples & Szpiro Elliptic Curves")
     all_triples = list(CURATED_ABC_TRIPLES) + family_mersenne() + family_fermat_base3()
+    # Recover Δ and j independently from each returned Weierstrass equation,
+    # then compare with the Legendre j-invariant and all local Tate valuations.
     for tr in all_triples:
-        tr.verify()
+        curve = frey_curve_from_abc(tr)
+        a1, a2, a3, a4, a6 = curve.a_invs
+        assert a3 == a6 == 0
+        b2, b4 = a1**2 + 4 * a2, 2 * a4
+        delta = b2**2 * a4**2 - 8 * b4**3
+        c4 = b2**2 - 24 * b4
+        c6 = -b2**3 + 36 * b2 * b4
+        assert c4**3 - c6**2 == 1728 * delta
+        assert curve.delta_min == delta
+        abc = tr.a * tr.b * tr.c
+        j = Fraction(256 * (tr.c**2 - tr.a * tr.c + tr.a**2)**3, abc**2)
+        assert j == Fraction(c4**3, delta)
+        local = frey_local_invariants(tr)
+        assert set(local) == set(prime_factorization(2 * abc))
+        for p, v in local.items():
+            assert v_p_int(curve.conductor, p) == v.f_p
+            assert v_p_int(delta, p) == v.v_p_delta_min
+            vj = v_p_frac(j, p)
+            assert v.v_p_q == (-vj if vj < 0 else None)
+            assert (v.reduction_type == "multiplicative") == (vj < 0)
+
+    # Two odd-unit classes at v_2(B)=3 catch the former spurious mod-8 branch.
+    for a, b, d2, f2 in ((1, 2, 6, 5), (1, 4, 8, 3), (1, 8, 10, 3),
+                         (3, 8, 10, 3), (1, 16, 0, 0), (1, 32, 2, 1)):
+        tr = AbcTriple("2-adic regression", a, b, a + b)
+        v = frey_local_invariants(tr)[2]
+        assert (v.v_p_delta_min, v.f_p) == (d2, f2)
     # Check record Reyssat quality
     reyssat = CURATED_ABC_TRIPLES[0]
     assert 1.629 < reyssat.quality < 1.630, f"Unexpected Reyssat quality: {reyssat.quality}"
@@ -1113,14 +986,14 @@ def run_self_tests(verbose: bool = True) -> float:
     assert len(roth_fails) > 0, "Overly aggressive Roth threshold should be falsified"
     log(f"  EffectiveRoth threshold log2(e=3,n=1) = {log2_t:.4e}; sanity falsification caught {len(roth_fails)} hits. ({time.perf_counter()-t0:.3f}s)")
 
-    # --- (c) Genus-0 IsMarkedDisc & PolarFormsLe evaluators ---
+    # --- (c) Genus-0 separating-disc surrogate & PolarFormsLe evaluators ---
     t0 = time.perf_counter()
-    log("\n[3/4] Genus-0 IsMarkedDisc & PolarFormsLe Evaluators over Q")
+    log("\n[3/4] Genus-0 separating-disc surrogate & PolarFormsLe Evaluators over Q")
     log(f"  {'Triple':<28} {'disc_h':>8} {'diff_h':>8} {'I(a/c)':>10} {'LHS/m(m=3)':>11} {'LHS/m(m=6)':>11} {'log c':>8} {'log rad':>8}")
     for tr in CURATED_ABC_TRIPLES[:6]:
         pts = (Fraction(0), Fraction(tr.a), Fraction(tr.c))
-        md = evaluate_marked_disc_g0(pts)
-        assert md.all_local_checks_ok, f"Marked disc local check failed for {tr.name}"
+        md = separating_disc_g0_surrogate(pts)
+        assert md.all_local_checks_ok, f"Separating-disc surrogate failed for {tr.name}"
         # For integer points (0, a, c) with gcd(a,c)=1:
         # diffHeight = log(c) and disc_height = log(c) - log(2)
         assert abs(md.diff_height - tr.log_c) < 1e-10
@@ -1141,6 +1014,9 @@ def run_self_tests(verbose: bool = True) -> float:
             f"{pf3.mass_integral:10.3e} {pf3.polar_lhs_per_m:11.4f} {pf6.polar_lhs_per_m:11.4f} "
             f"{tr.log_c:8.4f} {tr.log_rad:8.4f}"
         )
+    # Fixed-chart independent numerical reference at the closest pair of marks.
+    assert math.isclose(pluriform_mass_integral_3pt(3.0**-64), 5.53658765824462e21,
+                        rel_tol=2e-13)
     # Cross-check symmetry I(lam; r1, r2, r3, m) == I(1-lam; r3, r2, r1, m)
     i_sym1 = pluriform_mass_integral_3pt(0.2, 2, 2, 2, 3)
     i_sym2 = pluriform_mass_integral_3pt(0.8, 2, 2, 2, 3)
