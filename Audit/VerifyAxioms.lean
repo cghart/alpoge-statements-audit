@@ -19,6 +19,11 @@ import Reductions.Curves.Abc
 import Reductions.Curves.AbcToSzpiro
 import Reductions.Curves.Mordell
 import Reductions.Curves.Szpiro
+import Reductions.Diophantine
+import Reductions.Diophantine.FueterPolya
+import Reductions.Diophantine.RothRidout
+import Reductions.Diophantine.Skolem
+import Reductions.Diophantine.SubspaceToFueterPolya
 import Reductions.HigherDim
 import Reductions.HigherDim.BombieriLang
 import Reductions.HigherDim.BombieriLangGeneral
