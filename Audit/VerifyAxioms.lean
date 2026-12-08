@@ -7,6 +7,11 @@ import Audit.ShardC2
 import Audit.ShardD
 import Audit.ShardE
 import Reductions.Basic
+import Reductions.Curves
+import Reductions.Curves.Abc
+import Reductions.Curves.AbcToSzpiro
+import Reductions.Curves.Mordell
+import Reductions.Curves.Szpiro
 
 /-!
 # Automated Kernel Axiom Verification (`Audit.VerifyAxioms`)
