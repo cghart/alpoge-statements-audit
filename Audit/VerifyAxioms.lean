@@ -3,6 +3,7 @@ import Audit.Basic
 import Audit.ShardA
 import Audit.ShardB
 import Audit.ShardD
+import Audit.ShardE
 import Reductions.Basic
 
 /-!
