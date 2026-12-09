@@ -19,6 +19,7 @@ import Reductions.Curves.Abc
 import Reductions.Curves.AbcToSzpiro
 import Reductions.Curves.Mordell
 import Reductions.Curves.Szpiro
+import Reductions.Curves.TateAlgorithm
 import Reductions.Diophantine
 import Reductions.Diophantine.FueterPolya
 import Reductions.Diophantine.RothRidout
