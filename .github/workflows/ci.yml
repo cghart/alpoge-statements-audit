@@ -28,6 +28,7 @@ jobs:
           diff -u Research/GATE_B1_ABC_RESULTS.md /tmp/gate_b1_out.md
           python3 Research/gate_b2_s3_erh.py > /dev/null
           python3 Research/gate_b3_roth.py > /dev/null
+          python3 Research/gate_c1_number_field_abc.py > /dev/null
 
       - name: Install elan & Lean toolchain
         run: |
